@@ -4,6 +4,7 @@ export interface PracticalAmpParams {
   type: NodeType;
   vcc: number; // VCC Supply Voltage (V), e.g. 12V
   vBias: number; // Transistor Bias Voltage (V), e.g. 0.7V
+  vBiasCutoff?: number; // Transistor Vbe Cutoff Threshold (V), default 0.7V for Class B crossover deadband
   rLoad: number; // Load Resistance (Ohms), e.g. 8, 16, 100, 1000
   vinPeak: number; // Input Signal Amplitude Peak (V)
   freqHz: number; // Frequency (Hz)
@@ -314,16 +315,18 @@ export function generatePracticalWaveformPoints(
         iCollector = metrics.iCqMa + (vOut / params.rLoad) * 1000;
         break;
 
-      case 'AMP_CLASS_B':
-        if (vIn > 0.1) {
-          vOut = Math.min(vcc - 1, gain * (vIn - 0.1));
-        } else if (vIn < -0.1) {
-          vOut = Math.max(-(vcc - 1), gain * (vIn + 0.1));
+      case 'AMP_CLASS_B': {
+        const vBeCutoff = params.vBias > 0 ? 0.0 : (params.vBiasCutoff ?? 0.7);
+        if (vIn > vBeCutoff) {
+          vOut = Math.min(vcc - 1, gain * (vIn - vBeCutoff));
+        } else if (vIn < -vBeCutoff) {
+          vOut = Math.max(-(vcc - 1), gain * (vIn + vBeCutoff));
         } else {
-          vOut = 0;
+          vOut = 0; // Flat 0V deadband notch (crossover distortion: Q1 & Q2 in Cutoff)
         }
         iCollector = Math.max(0, (vOut / params.rLoad) * 1000);
         break;
+      }
 
       case 'AMP_CLASS_AB':
         vOut = Math.min(vcc - 0.8, Math.max(-(vcc - 0.8), gain * vIn));
@@ -465,6 +468,58 @@ export function calculateMsbtePractical2Row(
     icQ1Ma,
     icQ2Ma,
     crossoverNotchV: isDiodeBiased ? 0 : vBeCutoff,
+  };
+}
+
+export interface MsbtePractical3Row {
+  srNo: number;
+  vIn: number; // Input Voltage Vi (V)
+  vOut: number; // Output Voltage Vo (V)
+  rIn: number; // Input Resistance Ri (ohms)
+  rOut: number; // Output Resistance Ro (ohms)
+  pIn: number; // Pi = Vi^2 / Ri (W)
+  pOut: number; // Po = Vo^2 / Ro (W)
+  efficiency: number; // % Efficiency = (Po / Pi) * 100
+  icQ1Ma: number; // Q1 NPN Peak Collector Current (mA)
+  icQ2Ma: number; // Q2 PNP Peak Collector Current (mA)
+  vDiodeBias: number; // Diode Bias Voltage across D1-D2 (e.g. 1.4V)
+}
+
+export function calculateMsbtePractical3Row(
+  srNo: number,
+  vIn: number,
+  rIn: number = 1000,
+  rOut: number = 100,
+  vcc: number = 12,
+  gain: number = 2.0
+): MsbtePractical3Row {
+  const maxVout = vcc / 2 - 0.7; // Max unclipped swing ~ 5.3V peak
+  const vOut = Number(Math.min(vIn * gain, maxVout).toFixed(2));
+
+  // Pi = Vi^2 / Ri (Watts)
+  const pInWatts = (vIn * vIn) / rIn;
+  // Po = Vo^2 / Ro (Watts)
+  const pOutWatts = (vOut * vOut) / rOut;
+
+  // % Efficiency = (Po / Pi) * 100
+  const efficiency = pInWatts > 0 ? (pOutWatts / pInWatts) * 100 : 0;
+
+  const iPeakMa = (vOut / rOut) * 1000;
+  const icQ1Ma = Number((iPeakMa + 4.5).toFixed(1));
+  const icQ2Ma = Number((iPeakMa + 4.5).toFixed(1));
+
+  return {
+    srNo,
+    vIn: Number(vIn.toFixed(2)),
+    vOut,
+    rIn,
+    rOut,
+    pIn: Number(pInWatts.toFixed(4)),
+    pOut: Number(pOutWatts.toFixed(4)),
+    efficiency: Number(efficiency.toFixed(2)),
+    icQ1Ma,
+    icQ2Ma,
+    vDiodeBias: 1.4,
   };
 }
 
