@@ -378,6 +378,202 @@ export const GateNode: React.FC<GateNodeProps> = ({
           </g>
         );
 
+      // Magnitude Comparators
+      case 'COMPARATOR_1BIT':
+      case 'COMPARATOR_2BIT':
+      case 'COMPARATOR_4BIT': {
+        const gtPort = outputs.find((p) => p.id === 'out_gt');
+        const eqPort = outputs.find((p) => p.id === 'out_eq');
+        const ltPort = outputs.find((p) => p.id === 'out_lt');
+        const isGt = gtPort?.value === 1;
+        const isEq = eqPort?.value === 1;
+        const isLt = ltPort?.value === 1;
+        const w = width - 10;
+        const h = height - 10;
+
+        return (
+          <g transform="translate(5, 5)">
+            <rect x={0} y={0} width={w} height={h} rx={8} fill="#030712" stroke="var(--accent-cyan)" strokeWidth={2} />
+            {/* IC notch */}
+            <path d={`M ${w / 2 - 8},0 A 8,8 0 0,0 ${w / 2 + 8},0`} fill="none" stroke="var(--accent-cyan)" strokeWidth={1.5} />
+            <text x={w / 2} y={18} textAnchor="middle" fill="var(--accent-cyan)" fontSize={9} fontWeight={800}>
+              {type === 'COMPARATOR_4BIT' ? '7485 MAG-COMP' : type === 'COMPARATOR_2BIT' ? '2-BIT COMP' : '1-BIT COMP'}
+            </text>
+
+            {/* Condition indicators */}
+            <g transform={`translate(${w / 2 - 40}, 28)`}>
+              <rect x={0} y={0} width={24} height={18} rx={4} fill={isGt ? 'rgba(16, 185, 129, 0.25)' : '#111827'} stroke={isGt ? '#10b981' : '#374151'} strokeWidth={1.5} />
+              <text x={12} y={13} textAnchor="middle" fill={isGt ? '#10b981' : '#6b7280'} fontSize={10} fontWeight={800}>&gt;</text>
+
+              <rect x={28} y={0} width={24} height={18} rx={4} fill={isEq ? 'rgba(56, 189, 248, 0.25)' : '#111827'} stroke={isEq ? '#38bdf8' : '#374151'} strokeWidth={1.5} />
+              <text x={40} y={13} textAnchor="middle" fill={isEq ? '#38bdf8' : '#6b7280'} fontSize={10} fontWeight={800}>=</text>
+
+              <rect x={56} y={0} width={24} height={18} rx={4} fill={isLt ? 'rgba(244, 63, 94, 0.25)' : '#111827'} stroke={isLt ? '#f43f5e' : '#374151'} strokeWidth={1.5} />
+              <text x={68} y={13} textAnchor="middle" fill={isLt ? '#f43f5e' : '#6b7280'} fontSize={10} fontWeight={800}>&lt;</text>
+            </g>
+
+            {type === 'COMPARATOR_4BIT' && (
+              <text x={w / 2} y={h - 10} textAnchor="middle" fill="#9ca3af" fontSize={8} fontWeight={600}>
+                A[3..0] vs B[3..0]
+              </text>
+            )}
+          </g>
+        );
+      }
+
+      // Multiplexers (MUX)
+      case 'MUX_21':
+      case 'MUX_41':
+      case 'MUX_81':
+      case 'MUX_161': {
+        const w = width - 10;
+        const h = height - 10;
+        const selVal = state.internalState?.sel ?? 0;
+        const labelText =
+          type === 'MUX_21'
+            ? '2:1 MUX'
+            : type === 'MUX_41'
+            ? '4:1 MUX (74153)'
+            : type === 'MUX_81'
+            ? '8:1 MUX (74151)'
+            : '16:1 MUX (74150)';
+
+        return (
+          <g transform="translate(5, 5)">
+            <path
+              d={`M 0,0 L ${w},${h * 0.15} L ${w},${h * 0.85} L 0,${h} Z`}
+              fill="#030712"
+              stroke="#06b6d4"
+              strokeWidth={2}
+            />
+            <text x={w / 2} y={h / 2 - 6} textAnchor="middle" fill="#06b6d4" fontSize={type === 'MUX_161' ? 9 : 10} fontWeight={800}>
+              {labelText}
+            </text>
+            <rect x={w / 2 - 28} y={h / 2 + 2} width={56} height={16} rx={4} fill="#082f49" stroke="#0ea5e9" strokeWidth={1} />
+            <text x={w / 2} y={h / 2 + 14} textAnchor="middle" fill="#38bdf8" fontSize={9} fontWeight={700}>
+              SEL: I{selVal}
+            </text>
+          </g>
+        );
+      }
+
+      // De-Multiplexers (DEMUX)
+      case 'DEMUX_12':
+      case 'DEMUX_14':
+      case 'DEMUX_18':
+      case 'DEMUX_116': {
+        const w = width - 10;
+        const h = height - 10;
+        const selVal = state.internalState?.sel ?? 0;
+        const labelText =
+          type === 'DEMUX_12'
+            ? '1:2 DEMUX'
+            : type === 'DEMUX_14'
+            ? '1:4 DEMUX'
+            : type === 'DEMUX_18'
+            ? '1:8 DEMUX (74138)'
+            : '1:16 DEMUX (74154)';
+
+        return (
+          <g transform="translate(5, 5)">
+            <path
+              d={`M 0,${h * 0.15} L ${w},0 L ${w},${h} L 0,${h * 0.85} Z`}
+              fill="#030712"
+              stroke="#a855f7"
+              strokeWidth={2}
+            />
+            <text x={w / 2} y={h / 2 - 6} textAnchor="middle" fill="#c084fc" fontSize={type === 'DEMUX_116' ? 9 : 10} fontWeight={800}>
+              {labelText}
+            </text>
+            <rect x={w / 2 - 28} y={h / 2 + 2} width={56} height={16} rx={4} fill="#2e1065" stroke="#a855f7" strokeWidth={1} />
+            <text x={w / 2} y={h / 2 + 14} textAnchor="middle" fill="#d8b4fe" fontSize={9} fontWeight={700}>
+              ROUTED: O{selVal}
+            </text>
+          </g>
+        );
+      }
+
+      // Shift Registers & Counters (Live 4-Stage Bit Register Display)
+      case 'SHIFT_REG_SISO':
+      case 'SHIFT_REG_SIPO':
+      case 'SHIFT_REG_PISO':
+      case 'SHIFT_REG_PIPO':
+      case 'UNIVERSAL_SHIFT_REG':
+      case 'RING_COUNTER':
+      case 'JOHNSON_COUNTER': {
+        const w = width - 10;
+        const h = height - 10;
+        const bits: number[] = state.internalState?.bits ?? [0, 0, 0, 0];
+        const mode = state.internalState?.mode ?? 0;
+        const modeLabels = ['HOLD', 'SHIFT-R', 'SHIFT-L', 'LOAD'];
+        const modeText = type === 'UNIVERSAL_SHIFT_REG' ? modeLabels[mode] || 'HOLD' : '';
+
+        const chipTitle =
+          type === 'SHIFT_REG_SISO'
+            ? 'SISO SHIFT REG'
+            : type === 'SHIFT_REG_SIPO'
+            ? 'SIPO (74164)'
+            : type === 'SHIFT_REG_PISO'
+            ? 'PISO (74165)'
+            : type === 'SHIFT_REG_PIPO'
+            ? 'PIPO (74174)'
+            : type === 'UNIVERSAL_SHIFT_REG'
+            ? 'UNIVERSAL (74194)'
+            : type === 'RING_COUNTER'
+            ? 'RING COUNTER'
+            : 'JOHNSON COUNTER';
+
+        const stageWidth = 20;
+        const stageGap = 4;
+        const totalStageWidth = 4 * stageWidth + 3 * stageGap;
+        const startX = (w - totalStageWidth) / 2;
+
+        return (
+          <g transform="translate(5, 5)">
+            <rect x={0} y={0} width={w} height={h} rx={8} fill="#020617" stroke="#10b981" strokeWidth={2} />
+            {/* IC notch */}
+            <circle cx={14} cy={12} r={3} fill="#10b981" />
+            <text x={w / 2} y={16} textAnchor="middle" fill="#34d399" fontSize={9} fontWeight={800}>
+              {chipTitle}
+            </text>
+
+            {/* 4 Stage Bit Cells [Q0, Q1, Q2, Q3] */}
+            <g transform={`translate(${startX}, 26)`}>
+              {bits.map((b, i) => (
+                <g key={i} transform={`translate(${i * (stageWidth + stageGap)}, 0)`}>
+                  <rect
+                    x={0}
+                    y={0}
+                    width={stageWidth}
+                    height={22}
+                    rx={3}
+                    fill={b === 1 ? 'rgba(16, 185, 129, 0.3)' : '#0f172a'}
+                    stroke={b === 1 ? '#10b981' : '#334155'}
+                    strokeWidth={1.5}
+                  />
+                  <text x={stageWidth / 2} y={15} textAnchor="middle" fill={b === 1 ? '#34d399' : '#64748b'} fontSize={11} fontWeight={800}>
+                    {b}
+                  </text>
+                  <text x={stageWidth / 2} y={30} textAnchor="middle" fill="#64748b" fontSize={7} fontWeight={600}>
+                    Q{i}
+                  </text>
+                </g>
+              ))}
+            </g>
+
+            {/* Mode / Counter Status footer */}
+            {modeText && (
+              <g transform={`translate(${w / 2 - 30}, ${h - 18})`}>
+                <rect x={0} y={0} width={60} height={14} rx={3} fill="#064e3b" stroke="#10b981" strokeWidth={1} />
+                <text x={30} y={10} textAnchor="middle" fill="#6ee7b7" fontSize={8} fontWeight={800}>
+                  {modeText}
+                </text>
+              </g>
+            )}
+          </g>
+        );
+      }
+
       case 'OP_AMP':
         return (
           <g transform="translate(5, 5)">

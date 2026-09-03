@@ -472,6 +472,39 @@ export const COMPONENT_METADATA: ComponentMeta[] = [
     defaultInputs: 1,
     iconName: 'Zap',
   },
+  // Comparators
+  {
+    type: 'COMPARATOR_1BIT',
+    label: '1-Bit Comparator',
+    category: 'ics',
+    description: 'Compares two 1-bit inputs A and B to output A>B (GT), A=B (EQ), and A<B (LT).',
+    defaultWidth: 110,
+    defaultHeight: 90,
+    defaultInputs: 2,
+    iconName: 'Shield',
+  },
+  {
+    type: 'COMPARATOR_2BIT',
+    label: '2-Bit Comparator',
+    category: 'ics',
+    description: '2-Bit Magnitude Comparator (A1,A0 vs B1,B0) producing A>B, A=B, and A<B outputs.',
+    defaultWidth: 120,
+    defaultHeight: 110,
+    defaultInputs: 4,
+    iconName: 'Shield',
+  },
+  {
+    type: 'COMPARATOR_4BIT',
+    label: '4-Bit Comparator (7485)',
+    category: 'ics',
+    description: '4-Bit Magnitude Comparator IC (7485) with cascading expansion inputs.',
+    defaultWidth: 140,
+    defaultHeight: 140,
+    defaultInputs: 11,
+    iconName: 'Shield',
+  },
+
+  // Multiplexers (MUX)
   {
     type: 'MUX_21',
     label: '2-to-1 Multiplexer',
@@ -479,9 +512,41 @@ export const COMPONENT_METADATA: ComponentMeta[] = [
     description: 'Selects between 2 input data lines based on 1 Select line.',
     defaultWidth: 100,
     defaultHeight: 100,
-    defaultInputs: 3,
+    defaultInputs: 4,
     iconName: 'Sliders',
   },
+  {
+    type: 'MUX_41',
+    label: '4-to-1 Multiplexer (74153)',
+    category: 'ics',
+    description: 'Selects 1 of 4 inputs (I0-I3) using 2 select lines (S0, S1) with complementary outputs.',
+    defaultWidth: 120,
+    defaultHeight: 120,
+    defaultInputs: 7,
+    iconName: 'Sliders',
+  },
+  {
+    type: 'MUX_81',
+    label: '8-to-1 Multiplexer (74151)',
+    category: 'ics',
+    description: '8-line to 1-line Data Selector/Multiplexer IC (74151) with true and inverted outputs.',
+    defaultWidth: 130,
+    defaultHeight: 150,
+    defaultInputs: 12,
+    iconName: 'Sliders',
+  },
+  {
+    type: 'MUX_161',
+    label: '16-to-1 Multiplexer (74150)',
+    category: 'ics',
+    description: '16-to-1 Data Selector/Multiplexer IC with 4 select lines (S0-S3) and active-low strobe.',
+    defaultWidth: 150,
+    defaultHeight: 220,
+    defaultInputs: 21,
+    iconName: 'Sliders',
+  },
+
+  // De-Multiplexers (DEMUX)
   {
     type: 'DEMUX_12',
     label: '1-to-2 Demultiplexer',
@@ -489,8 +554,110 @@ export const COMPONENT_METADATA: ComponentMeta[] = [
     description: 'Routes 1 input data line to 1 of 2 output lines based on Select line.',
     defaultWidth: 100,
     defaultHeight: 100,
-    defaultInputs: 2,
+    defaultInputs: 3,
     iconName: 'Split',
+  },
+  {
+    type: 'DEMUX_14',
+    label: '1-to-4 Demultiplexer',
+    category: 'ics',
+    description: 'Routes 1 input data line to 1 of 4 outputs using 2 select lines (S0, S1).',
+    defaultWidth: 120,
+    defaultHeight: 120,
+    defaultInputs: 4,
+    iconName: 'Split',
+  },
+  {
+    type: 'DEMUX_18',
+    label: '1-to-8 Demultiplexer (74138)',
+    category: 'ics',
+    description: '1-to-8 Line Demultiplexer/Decoder IC with 3 select lines (S0-S2).',
+    defaultWidth: 130,
+    defaultHeight: 150,
+    defaultInputs: 5,
+    iconName: 'Split',
+  },
+  {
+    type: 'DEMUX_116',
+    label: '1-to-16 Demultiplexer (74154)',
+    category: 'ics',
+    description: '1-to-16 Line Demultiplexer/Decoder IC with 4 binary address lines (S0-S3).',
+    defaultWidth: 150,
+    defaultHeight: 220,
+    defaultInputs: 6,
+    iconName: 'Split',
+  },
+
+  // Shift Registers & Counters
+  {
+    type: 'SHIFT_REG_SISO',
+    label: 'SISO Shift Register (4-Bit)',
+    category: 'ics',
+    description: 'Serial-In Serial-Out 4-bit synchronous shift register with stage visualizer.',
+    defaultWidth: 130,
+    defaultHeight: 90,
+    defaultInputs: 3,
+    iconName: 'Repeat',
+  },
+  {
+    type: 'SHIFT_REG_SIPO',
+    label: 'SIPO Shift Register (74164)',
+    category: 'ics',
+    description: 'Serial-In Parallel-Out 4-bit Shift Register (74164) with individual Q0-Q3 outputs.',
+    defaultWidth: 130,
+    defaultHeight: 110,
+    defaultInputs: 4,
+    iconName: 'Split',
+  },
+  {
+    type: 'SHIFT_REG_PISO',
+    label: 'PISO Shift Register (74165)',
+    category: 'ics',
+    description: 'Parallel-In Serial-Out 4-bit Shift Register with synchronous load and serial streaming.',
+    defaultWidth: 140,
+    defaultHeight: 120,
+    defaultInputs: 8,
+    iconName: 'GitMerge',
+  },
+  {
+    type: 'SHIFT_REG_PIPO',
+    label: 'PIPO Shift Register (74174)',
+    category: 'ics',
+    description: 'Parallel-In Parallel-Out 4-bit synchronous register with clock gate and reset.',
+    defaultWidth: 130,
+    defaultHeight: 110,
+    defaultInputs: 7,
+    iconName: 'Grid',
+  },
+  {
+    type: 'UNIVERSAL_SHIFT_REG',
+    label: 'Universal Shift Register (74194)',
+    category: 'ics',
+    description: '4-Bit Bidirectional Universal Shift Register (Hold, Shift-Right, Shift-Left, Parallel-Load).',
+    defaultWidth: 160,
+    defaultHeight: 130,
+    defaultInputs: 10,
+    iconName: 'Sliders',
+  },
+  {
+    type: 'RING_COUNTER',
+    label: '4-Bit Ring Counter',
+    category: 'ics',
+    description: '4-Bit circulating 1-hot shift register ring counter (1000 -> 0100 -> 0010 -> 0001).',
+    defaultWidth: 130,
+    defaultHeight: 110,
+    defaultInputs: 3,
+    iconName: 'Disc',
+  },
+  {
+    type: 'JOHNSON_COUNTER',
+    label: '4-Bit Johnson Counter',
+    category: 'ics',
+    description: '4-Bit Twisted Ring / Mobius Counter generating 8 unique states with inverted feedback.',
+    defaultWidth: 130,
+    defaultHeight: 110,
+    defaultInputs: 2,
+    iconName: 'Repeat',
   },
   {
     type: 'HALF_ADDER',
@@ -736,18 +903,211 @@ export function createDefaultPortsForNode(type: NodeType, numInputsOverride?: nu
       outputs.push({ id: 'out_qbar', name: 'Q\'', type: 'output', value: 1, relativeX: 100, relativeY: 70 });
       break;
 
+    // Comparators
+    case 'COMPARATOR_1BIT':
+      inputs.push({ id: 'in_a', name: 'A', type: 'input', value: 0, relativeX: 0, relativeY: 35 });
+      inputs.push({ id: 'in_b', name: 'B', type: 'input', value: 0, relativeX: 0, relativeY: 65 });
+      outputs.push({ id: 'out_gt', name: 'A>B', type: 'output', value: 0, relativeX: 100, relativeY: 25 });
+      outputs.push({ id: 'out_eq', name: 'A=B', type: 'output', value: 1, relativeX: 100, relativeY: 50 });
+      outputs.push({ id: 'out_lt', name: 'A<B', type: 'output', value: 0, relativeX: 100, relativeY: 75 });
+      break;
+
+    case 'COMPARATOR_2BIT':
+      inputs.push({ id: 'in_a1', name: 'A1', type: 'input', value: 0, relativeX: 0, relativeY: 20 });
+      inputs.push({ id: 'in_a0', name: 'A0', type: 'input', value: 0, relativeX: 0, relativeY: 40 });
+      inputs.push({ id: 'in_b1', name: 'B1', type: 'input', value: 0, relativeX: 0, relativeY: 60 });
+      inputs.push({ id: 'in_b0', name: 'B0', type: 'input', value: 0, relativeX: 0, relativeY: 80 });
+      outputs.push({ id: 'out_gt', name: 'A>B', type: 'output', value: 0, relativeX: 100, relativeY: 25 });
+      outputs.push({ id: 'out_eq', name: 'A=B', type: 'output', value: 1, relativeX: 100, relativeY: 50 });
+      outputs.push({ id: 'out_lt', name: 'A<B', type: 'output', value: 0, relativeX: 100, relativeY: 75 });
+      break;
+
+    case 'COMPARATOR_4BIT':
+      inputs.push({ id: 'in_a3', name: 'A3', type: 'input', value: 0, relativeX: 0, relativeY: 15 });
+      inputs.push({ id: 'in_a2', name: 'A2', type: 'input', value: 0, relativeX: 0, relativeY: 25 });
+      inputs.push({ id: 'in_a1', name: 'A1', type: 'input', value: 0, relativeX: 0, relativeY: 35 });
+      inputs.push({ id: 'in_a0', name: 'A0', type: 'input', value: 0, relativeX: 0, relativeY: 45 });
+      inputs.push({ id: 'in_b3', name: 'B3', type: 'input', value: 0, relativeX: 0, relativeY: 58 });
+      inputs.push({ id: 'in_b2', name: 'B2', type: 'input', value: 0, relativeX: 0, relativeY: 68 });
+      inputs.push({ id: 'in_b1', name: 'B1', type: 'input', value: 0, relativeX: 0, relativeY: 78 });
+      inputs.push({ id: 'in_b0', name: 'B0', type: 'input', value: 0, relativeX: 0, relativeY: 88 });
+      inputs.push({ id: 'in_gt_in', name: 'I(>)', type: 'input', value: 0, relativeX: 30, relativeY: 100 });
+      inputs.push({ id: 'in_eq_in', name: 'I(=)', type: 'input', value: 1, relativeX: 50, relativeY: 100 });
+      inputs.push({ id: 'in_lt_in', name: 'I(<)', type: 'input', value: 0, relativeX: 70, relativeY: 100 });
+      outputs.push({ id: 'out_gt', name: 'A>B', type: 'output', value: 0, relativeX: 100, relativeY: 25 });
+      outputs.push({ id: 'out_eq', name: 'A=B', type: 'output', value: 1, relativeX: 100, relativeY: 50 });
+      outputs.push({ id: 'out_lt', name: 'A<B', type: 'output', value: 0, relativeX: 100, relativeY: 75 });
+      break;
+
+    // Multiplexers (MUX)
     case 'MUX_21':
-      inputs.push({ id: 'in_0', name: 'I0', type: 'input', value: 0, relativeX: 0, relativeY: 25 });
-      inputs.push({ id: 'in_1', name: 'I1', type: 'input', value: 0, relativeX: 0, relativeY: 50 });
+      inputs.push({ id: 'in_0', name: 'I0', type: 'input', value: 0, relativeX: 0, relativeY: 30 });
+      inputs.push({ id: 'in_1', name: 'I1', type: 'input', value: 0, relativeX: 0, relativeY: 70 });
       inputs.push({ id: 'in_sel', name: 'SEL', type: 'input', value: 0, relativeX: 50, relativeY: 100 });
+      inputs.push({ id: 'in_en', name: 'EN', type: 'input', value: 1, relativeX: 50, relativeY: 0 });
       outputs.push({ id: 'out_0', name: 'OUT', type: 'output', value: 0, relativeX: 100, relativeY: 50 });
       break;
 
+    case 'MUX_41':
+      inputs.push({ id: 'in_0', name: 'I0', type: 'input', value: 0, relativeX: 0, relativeY: 20 });
+      inputs.push({ id: 'in_1', name: 'I1', type: 'input', value: 0, relativeX: 0, relativeY: 40 });
+      inputs.push({ id: 'in_2', name: 'I2', type: 'input', value: 0, relativeX: 0, relativeY: 60 });
+      inputs.push({ id: 'in_3', name: 'I3', type: 'input', value: 0, relativeX: 0, relativeY: 80 });
+      inputs.push({ id: 'in_s0', name: 'S0', type: 'input', value: 0, relativeX: 35, relativeY: 100 });
+      inputs.push({ id: 'in_s1', name: 'S1', type: 'input', value: 0, relativeX: 65, relativeY: 100 });
+      inputs.push({ id: 'in_en', name: 'EN', type: 'input', value: 1, relativeX: 50, relativeY: 0 });
+      outputs.push({ id: 'out_0', name: 'Y', type: 'output', value: 0, relativeX: 100, relativeY: 35 });
+      outputs.push({ id: 'out_bar', name: 'W', type: 'output', value: 1, relativeX: 100, relativeY: 65 });
+      break;
+
+    case 'MUX_81':
+      for (let i = 0; i < 8; i++) {
+        inputs.push({ id: `in_${i}`, name: `I${i}`, type: 'input', value: 0, relativeX: 0, relativeY: Math.round(100 * (i + 1) / 9) });
+      }
+      inputs.push({ id: 'in_s0', name: 'S0', type: 'input', value: 0, relativeX: 30, relativeY: 100 });
+      inputs.push({ id: 'in_s1', name: 'S1', type: 'input', value: 0, relativeX: 50, relativeY: 100 });
+      inputs.push({ id: 'in_s2', name: 'S2', type: 'input', value: 0, relativeX: 70, relativeY: 100 });
+      inputs.push({ id: 'in_en', name: 'EN', type: 'input', value: 1, relativeX: 50, relativeY: 0 });
+      outputs.push({ id: 'out_0', name: 'Y', type: 'output', value: 0, relativeX: 100, relativeY: 35 });
+      outputs.push({ id: 'out_bar', name: 'W', type: 'output', value: 1, relativeX: 100, relativeY: 65 });
+      break;
+
+    case 'MUX_161':
+      for (let i = 0; i < 16; i++) {
+        inputs.push({ id: `in_${i}`, name: `I${i}`, type: 'input', value: 0, relativeX: 0, relativeY: Math.round(100 * (i + 1) / 17) });
+      }
+      inputs.push({ id: 'in_s0', name: 'S0', type: 'input', value: 0, relativeX: 20, relativeY: 100 });
+      inputs.push({ id: 'in_s1', name: 'S1', type: 'input', value: 0, relativeX: 40, relativeY: 100 });
+      inputs.push({ id: 'in_s2', name: 'S2', type: 'input', value: 0, relativeX: 60, relativeY: 100 });
+      inputs.push({ id: 'in_s3', name: 'S3', type: 'input', value: 0, relativeX: 80, relativeY: 100 });
+      inputs.push({ id: 'in_en', name: 'EN', type: 'input', value: 1, relativeX: 50, relativeY: 0 });
+      outputs.push({ id: 'out_0', name: 'Y', type: 'output', value: 0, relativeX: 100, relativeY: 35 });
+      outputs.push({ id: 'out_bar', name: 'W', type: 'output', value: 1, relativeX: 100, relativeY: 65 });
+      break;
+
+    // De-Multiplexers (DEMUX)
     case 'DEMUX_12':
       inputs.push({ id: 'in_0', name: 'IN', type: 'input', value: 0, relativeX: 0, relativeY: 50 });
       inputs.push({ id: 'in_sel', name: 'SEL', type: 'input', value: 0, relativeX: 50, relativeY: 100 });
+      inputs.push({ id: 'in_en', name: 'EN', type: 'input', value: 1, relativeX: 50, relativeY: 0 });
       outputs.push({ id: 'out_0', name: 'O0', type: 'output', value: 0, relativeX: 100, relativeY: 30 });
       outputs.push({ id: 'out_1', name: 'O1', type: 'output', value: 0, relativeX: 100, relativeY: 70 });
+      break;
+
+    case 'DEMUX_14':
+      inputs.push({ id: 'in_0', name: 'IN', type: 'input', value: 0, relativeX: 0, relativeY: 50 });
+      inputs.push({ id: 'in_s0', name: 'S0', type: 'input', value: 0, relativeX: 35, relativeY: 100 });
+      inputs.push({ id: 'in_s1', name: 'S1', type: 'input', value: 0, relativeX: 65, relativeY: 100 });
+      inputs.push({ id: 'in_en', name: 'EN', type: 'input', value: 1, relativeX: 50, relativeY: 0 });
+      outputs.push({ id: 'out_0', name: 'O0', type: 'output', value: 0, relativeX: 100, relativeY: 20 });
+      outputs.push({ id: 'out_1', name: 'O1', type: 'output', value: 0, relativeX: 100, relativeY: 40 });
+      outputs.push({ id: 'out_2', name: 'O2', type: 'output', value: 0, relativeX: 100, relativeY: 60 });
+      outputs.push({ id: 'out_3', name: 'O3', type: 'output', value: 0, relativeX: 100, relativeY: 80 });
+      break;
+
+    case 'DEMUX_18':
+      inputs.push({ id: 'in_0', name: 'IN', type: 'input', value: 0, relativeX: 0, relativeY: 50 });
+      inputs.push({ id: 'in_s0', name: 'S0', type: 'input', value: 0, relativeX: 30, relativeY: 100 });
+      inputs.push({ id: 'in_s1', name: 'S1', type: 'input', value: 0, relativeX: 50, relativeY: 100 });
+      inputs.push({ id: 'in_s2', name: 'S2', type: 'input', value: 0, relativeX: 70, relativeY: 100 });
+      inputs.push({ id: 'in_en', name: 'EN', type: 'input', value: 1, relativeX: 50, relativeY: 0 });
+      for (let i = 0; i < 8; i++) {
+        outputs.push({ id: `out_${i}`, name: `O${i}`, type: 'output', value: 0, relativeX: 100, relativeY: Math.round(100 * (i + 1) / 9) });
+      }
+      break;
+
+    case 'DEMUX_116':
+      inputs.push({ id: 'in_0', name: 'IN', type: 'input', value: 0, relativeX: 0, relativeY: 50 });
+      inputs.push({ id: 'in_s0', name: 'S0', type: 'input', value: 0, relativeX: 20, relativeY: 100 });
+      inputs.push({ id: 'in_s1', name: 'S1', type: 'input', value: 0, relativeX: 40, relativeY: 100 });
+      inputs.push({ id: 'in_s2', name: 'S2', type: 'input', value: 0, relativeX: 60, relativeY: 100 });
+      inputs.push({ id: 'in_s3', name: 'S3', type: 'input', value: 0, relativeX: 80, relativeY: 100 });
+      inputs.push({ id: 'in_en', name: 'EN', type: 'input', value: 1, relativeX: 50, relativeY: 0 });
+      for (let i = 0; i < 16; i++) {
+        outputs.push({ id: `out_${i}`, name: `O${i}`, type: 'output', value: 0, relativeX: 100, relativeY: Math.round(100 * (i + 1) / 17) });
+      }
+      break;
+
+    // Shift Registers & Counters
+    case 'SHIFT_REG_SISO':
+      inputs.push({ id: 'in_ser', name: 'SER_IN', type: 'input', value: 0, relativeX: 0, relativeY: 35 });
+      inputs.push({ id: 'in_clk', name: 'CLK', type: 'input', value: 0, relativeX: 0, relativeY: 70 });
+      inputs.push({ id: 'in_rst', name: 'RST', type: 'input', value: 0, relativeX: 50, relativeY: 0 });
+      outputs.push({ id: 'out_ser', name: 'SER_OUT', type: 'output', value: 0, relativeX: 100, relativeY: 50 });
+      break;
+
+    case 'SHIFT_REG_SIPO':
+      inputs.push({ id: 'in_ser', name: 'SER_IN', type: 'input', value: 0, relativeX: 0, relativeY: 35 });
+      inputs.push({ id: 'in_clk', name: 'CLK', type: 'input', value: 0, relativeX: 0, relativeY: 70 });
+      inputs.push({ id: 'in_rst', name: 'RST', type: 'input', value: 0, relativeX: 35, relativeY: 0 });
+      inputs.push({ id: 'in_en', name: 'EN', type: 'input', value: 1, relativeX: 65, relativeY: 0 });
+      outputs.push({ id: 'out_q0', name: 'Q0', type: 'output', value: 0, relativeX: 100, relativeY: 20 });
+      outputs.push({ id: 'out_q1', name: 'Q1', type: 'output', value: 0, relativeX: 100, relativeY: 40 });
+      outputs.push({ id: 'out_q2', name: 'Q2', type: 'output', value: 0, relativeX: 100, relativeY: 60 });
+      outputs.push({ id: 'out_q3', name: 'Q3', type: 'output', value: 0, relativeX: 100, relativeY: 80 });
+      break;
+
+    case 'SHIFT_REG_PISO':
+      inputs.push({ id: 'in_clk', name: 'CLK', type: 'input', value: 0, relativeX: 0, relativeY: 25 });
+      inputs.push({ id: 'in_mode', name: 'SH/LD\'', type: 'input', value: 1, relativeX: 0, relativeY: 50 });
+      inputs.push({ id: 'in_ser', name: 'SER_IN', type: 'input', value: 0, relativeX: 0, relativeY: 75 });
+      inputs.push({ id: 'in_rst', name: 'RST', type: 'input', value: 0, relativeX: 50, relativeY: 0 });
+      inputs.push({ id: 'in_d0', name: 'D0', type: 'input', value: 0, relativeX: 20, relativeY: 100 });
+      inputs.push({ id: 'in_d1', name: 'D1', type: 'input', value: 0, relativeX: 40, relativeY: 100 });
+      inputs.push({ id: 'in_d2', name: 'D2', type: 'input', value: 0, relativeX: 60, relativeY: 100 });
+      inputs.push({ id: 'in_d3', name: 'D3', type: 'input', value: 0, relativeX: 80, relativeY: 100 });
+      outputs.push({ id: 'out_ser', name: 'SER_OUT', type: 'output', value: 0, relativeX: 100, relativeY: 35 });
+      outputs.push({ id: 'out_ser_bar', name: 'QH\'', type: 'output', value: 1, relativeX: 100, relativeY: 65 });
+      break;
+
+    case 'SHIFT_REG_PIPO':
+      inputs.push({ id: 'in_clk', name: 'CLK', type: 'input', value: 0, relativeX: 0, relativeY: 35 });
+      inputs.push({ id: 'in_load', name: 'LOAD', type: 'input', value: 1, relativeX: 0, relativeY: 65 });
+      inputs.push({ id: 'in_rst', name: 'RST', type: 'input', value: 0, relativeX: 50, relativeY: 0 });
+      inputs.push({ id: 'in_d0', name: 'D0', type: 'input', value: 0, relativeX: 20, relativeY: 100 });
+      inputs.push({ id: 'in_d1', name: 'D1', type: 'input', value: 0, relativeX: 40, relativeY: 100 });
+      inputs.push({ id: 'in_d2', name: 'D2', type: 'input', value: 0, relativeX: 60, relativeY: 100 });
+      inputs.push({ id: 'in_d3', name: 'D3', type: 'input', value: 0, relativeX: 80, relativeY: 100 });
+      outputs.push({ id: 'out_q0', name: 'Q0', type: 'output', value: 0, relativeX: 100, relativeY: 20 });
+      outputs.push({ id: 'out_q1', name: 'Q1', type: 'output', value: 0, relativeX: 100, relativeY: 40 });
+      outputs.push({ id: 'out_q2', name: 'Q2', type: 'output', value: 0, relativeX: 100, relativeY: 60 });
+      outputs.push({ id: 'out_q3', name: 'Q3', type: 'output', value: 0, relativeX: 100, relativeY: 80 });
+      break;
+
+    case 'UNIVERSAL_SHIFT_REG':
+      inputs.push({ id: 'in_clk', name: 'CLK', type: 'input', value: 0, relativeX: 0, relativeY: 25 });
+      inputs.push({ id: 'in_s0', name: 'S0', type: 'input', value: 0, relativeX: 0, relativeY: 50 });
+      inputs.push({ id: 'in_s1', name: 'S1', type: 'input', value: 0, relativeX: 0, relativeY: 75 });
+      inputs.push({ id: 'in_rst', name: 'RST', type: 'input', value: 0, relativeX: 25, relativeY: 0 });
+      inputs.push({ id: 'in_dsr', name: 'DSR', type: 'input', value: 0, relativeX: 50, relativeY: 0 });
+      inputs.push({ id: 'in_dsl', name: 'DSL', type: 'input', value: 0, relativeX: 75, relativeY: 0 });
+      inputs.push({ id: 'in_d0', name: 'D0', type: 'input', value: 0, relativeX: 20, relativeY: 100 });
+      inputs.push({ id: 'in_d1', name: 'D1', type: 'input', value: 0, relativeX: 40, relativeY: 100 });
+      inputs.push({ id: 'in_d2', name: 'D2', type: 'input', value: 0, relativeX: 60, relativeY: 100 });
+      inputs.push({ id: 'in_d3', name: 'D3', type: 'input', value: 0, relativeX: 80, relativeY: 100 });
+      outputs.push({ id: 'out_q0', name: 'Q0', type: 'output', value: 0, relativeX: 100, relativeY: 20 });
+      outputs.push({ id: 'out_q1', name: 'Q1', type: 'output', value: 0, relativeX: 100, relativeY: 40 });
+      outputs.push({ id: 'out_q2', name: 'Q2', type: 'output', value: 0, relativeX: 100, relativeY: 60 });
+      outputs.push({ id: 'out_q3', name: 'Q3', type: 'output', value: 0, relativeX: 100, relativeY: 80 });
+      break;
+
+    case 'RING_COUNTER':
+      inputs.push({ id: 'in_clk', name: 'CLK', type: 'input', value: 0, relativeX: 0, relativeY: 35 });
+      inputs.push({ id: 'in_rst', name: 'RST', type: 'input', value: 0, relativeX: 0, relativeY: 70 });
+      inputs.push({ id: 'in_pr', name: 'PR', type: 'input', value: 0, relativeX: 50, relativeY: 0 });
+      outputs.push({ id: 'out_q0', name: 'Q0', type: 'output', value: 1, relativeX: 100, relativeY: 20 });
+      outputs.push({ id: 'out_q1', name: 'Q1', type: 'output', value: 0, relativeX: 100, relativeY: 40 });
+      outputs.push({ id: 'out_q2', name: 'Q2', type: 'output', value: 0, relativeX: 100, relativeY: 60 });
+      outputs.push({ id: 'out_q3', name: 'Q3', type: 'output', value: 0, relativeX: 100, relativeY: 80 });
+      break;
+
+    case 'JOHNSON_COUNTER':
+      inputs.push({ id: 'in_clk', name: 'CLK', type: 'input', value: 0, relativeX: 0, relativeY: 35 });
+      inputs.push({ id: 'in_rst', name: 'RST', type: 'input', value: 0, relativeX: 0, relativeY: 70 });
+      outputs.push({ id: 'out_q0', name: 'Q0', type: 'output', value: 0, relativeX: 100, relativeY: 20 });
+      outputs.push({ id: 'out_q1', name: 'Q1', type: 'output', value: 0, relativeX: 100, relativeY: 40 });
+      outputs.push({ id: 'out_q2', name: 'Q2', type: 'output', value: 0, relativeX: 100, relativeY: 60 });
+      outputs.push({ id: 'out_q3', name: 'Q3', type: 'output', value: 0, relativeX: 100, relativeY: 80 });
       break;
 
     case 'HALF_ADDER':
@@ -1137,19 +1497,352 @@ export function evaluateNodeLogic(node: CircuitNode): {
       break;
     }
 
+    // Comparators
+    case 'COMPARATOR_1BIT': {
+      const a = getIn('in_a') === 1 ? 1 : 0;
+      const b = getIn('in_b') === 1 ? 1 : 0;
+      outputs['out_gt'] = a > b ? 1 : 0;
+      outputs['out_eq'] = a === b ? 1 : 0;
+      outputs['out_lt'] = a < b ? 1 : 0;
+      break;
+    }
+
+    case 'COMPARATOR_2BIT': {
+      const a1 = getIn('in_a1') === 1 ? 1 : 0;
+      const a0 = getIn('in_a0') === 1 ? 1 : 0;
+      const b1 = getIn('in_b1') === 1 ? 1 : 0;
+      const b0 = getIn('in_b0') === 1 ? 1 : 0;
+      const valA = a1 * 2 + a0;
+      const valB = b1 * 2 + b0;
+      outputs['out_gt'] = valA > valB ? 1 : 0;
+      outputs['out_eq'] = valA === valB ? 1 : 0;
+      outputs['out_lt'] = valA < valB ? 1 : 0;
+      break;
+    }
+
+    case 'COMPARATOR_4BIT': {
+      const a3 = getIn('in_a3') === 1 ? 1 : 0;
+      const a2 = getIn('in_a2') === 1 ? 1 : 0;
+      const a1 = getIn('in_a1') === 1 ? 1 : 0;
+      const a0 = getIn('in_a0') === 1 ? 1 : 0;
+      const b3 = getIn('in_b3') === 1 ? 1 : 0;
+      const b2 = getIn('in_b2') === 1 ? 1 : 0;
+      const b1 = getIn('in_b1') === 1 ? 1 : 0;
+      const b0 = getIn('in_b0') === 1 ? 1 : 0;
+      const valA = a3 * 8 + a2 * 4 + a1 * 2 + a0;
+      const valB = b3 * 8 + b2 * 4 + b1 * 2 + b0;
+
+      if (valA > valB) {
+        outputs['out_gt'] = 1;
+        outputs['out_eq'] = 0;
+        outputs['out_lt'] = 0;
+      } else if (valA < valB) {
+        outputs['out_gt'] = 0;
+        outputs['out_eq'] = 0;
+        outputs['out_lt'] = 1;
+      } else {
+        // Words are equal, consult cascade expansion inputs
+        const gtIn = getIn('in_gt_in') === 1 ? 1 : 0;
+        const eqIn = getIn('in_eq_in') === 1 ? 1 : 0;
+        const ltIn = getIn('in_lt_in') === 1 ? 1 : 0;
+        outputs['out_gt'] = gtIn;
+        outputs['out_eq'] = eqIn;
+        outputs['out_lt'] = ltIn;
+      }
+      break;
+    }
+
+    // Multiplexers (MUX)
     case 'MUX_21': {
       const i0 = getIn('in_0') === 1 ? 1 : 0;
       const i1 = getIn('in_1') === 1 ? 1 : 0;
       const sel = getIn('in_sel') === 1 ? 1 : 0;
-      outputs['out_0'] = sel === 1 ? i1 : i0;
+      const hasEn = node.inputs.some((p) => p.id === 'in_en');
+      const en = hasEn ? (getIn('in_en') === 1 ? 1 : 0) : 1;
+      outputs['out_0'] = en ? (sel === 1 ? i1 : i0) : 0;
       break;
     }
 
+    case 'MUX_41': {
+      const en = getIn('in_en') === 1 ? 1 : 0;
+      const s0 = getIn('in_s0') === 1 ? 1 : 0;
+      const s1 = getIn('in_s1') === 1 ? 1 : 0;
+      const sel = s1 * 2 + s0;
+      const val = getIn(`in_${sel}`) === 1 ? 1 : 0;
+      nextInternal.sel = sel;
+      outputs['out_0'] = en ? val : 0;
+      outputs['out_bar'] = en ? (val === 1 ? 0 : 1) : 1;
+      break;
+    }
+
+    case 'MUX_81': {
+      const en = getIn('in_en') === 1 ? 1 : 0;
+      const s0 = getIn('in_s0') === 1 ? 1 : 0;
+      const s1 = getIn('in_s1') === 1 ? 1 : 0;
+      const s2 = getIn('in_s2') === 1 ? 1 : 0;
+      const sel = s2 * 4 + s1 * 2 + s0;
+      const val = getIn(`in_${sel}`) === 1 ? 1 : 0;
+      nextInternal.sel = sel;
+      outputs['out_0'] = en ? val : 0;
+      outputs['out_bar'] = en ? (val === 1 ? 0 : 1) : 1;
+      break;
+    }
+
+    case 'MUX_161': {
+      const en = getIn('in_en') === 1 ? 1 : 0;
+      const s0 = getIn('in_s0') === 1 ? 1 : 0;
+      const s1 = getIn('in_s1') === 1 ? 1 : 0;
+      const s2 = getIn('in_s2') === 1 ? 1 : 0;
+      const s3 = getIn('in_s3') === 1 ? 1 : 0;
+      const sel = s3 * 8 + s2 * 4 + s1 * 2 + s0;
+      const val = getIn(`in_${sel}`) === 1 ? 1 : 0;
+      nextInternal.sel = sel;
+      outputs['out_0'] = en ? val : 0;
+      outputs['out_bar'] = en ? (val === 1 ? 0 : 1) : 1;
+      break;
+    }
+
+    // De-Multiplexers (DEMUX)
     case 'DEMUX_12': {
       const inVal = getIn('in_0') === 1 ? 1 : 0;
       const sel = getIn('in_sel') === 1 ? 1 : 0;
-      outputs['out_0'] = sel === 0 ? inVal : 0;
-      outputs['out_1'] = sel === 1 ? inVal : 0;
+      const hasEn = node.inputs.some((p) => p.id === 'in_en');
+      const en = hasEn ? (getIn('in_en') === 1 ? 1 : 0) : 1;
+      nextInternal.sel = sel;
+      outputs['out_0'] = en && sel === 0 ? inVal : 0;
+      outputs['out_1'] = en && sel === 1 ? inVal : 0;
+      break;
+    }
+
+    case 'DEMUX_14': {
+      const inVal = getIn('in_0') === 1 ? 1 : 0;
+      const s0 = getIn('in_s0') === 1 ? 1 : 0;
+      const s1 = getIn('in_s1') === 1 ? 1 : 0;
+      const en = getIn('in_en') === 1 ? 1 : 0;
+      const sel = s1 * 2 + s0;
+      nextInternal.sel = sel;
+      for (let i = 0; i < 4; i++) {
+        outputs[`out_${i}`] = en && sel === i ? inVal : 0;
+      }
+      break;
+    }
+
+    case 'DEMUX_18': {
+      const inVal = getIn('in_0') === 1 ? 1 : 0;
+      const s0 = getIn('in_s0') === 1 ? 1 : 0;
+      const s1 = getIn('in_s1') === 1 ? 1 : 0;
+      const s2 = getIn('in_s2') === 1 ? 1 : 0;
+      const en = getIn('in_en') === 1 ? 1 : 0;
+      const sel = s2 * 4 + s1 * 2 + s0;
+      nextInternal.sel = sel;
+      for (let i = 0; i < 8; i++) {
+        outputs[`out_${i}`] = en && sel === i ? inVal : 0;
+      }
+      break;
+    }
+
+    case 'DEMUX_116': {
+      const inVal = getIn('in_0') === 1 ? 1 : 0;
+      const s0 = getIn('in_s0') === 1 ? 1 : 0;
+      const s1 = getIn('in_s1') === 1 ? 1 : 0;
+      const s2 = getIn('in_s2') === 1 ? 1 : 0;
+      const s3 = getIn('in_s3') === 1 ? 1 : 0;
+      const en = getIn('in_en') === 1 ? 1 : 0;
+      const sel = s3 * 8 + s2 * 4 + s1 * 2 + s0;
+      nextInternal.sel = sel;
+      for (let i = 0; i < 16; i++) {
+        outputs[`out_${i}`] = en && sel === i ? inVal : 0;
+      }
+      break;
+    }
+
+    // Shift Registers & Counters
+    case 'SHIFT_REG_SISO': {
+      const clk = getIn('in_clk') === 1 ? 1 : 0;
+      const rst = getIn('in_rst') === 1 ? 1 : 0;
+      const serIn = getIn('in_ser') === 1 ? 1 : 0;
+      const prevClk = currentInternal.prevClk ?? 0;
+      let bits: number[] = currentInternal.bits ? [...currentInternal.bits] : [0, 0, 0, 0];
+
+      if (rst === 1) {
+        bits = [0, 0, 0, 0];
+      } else if (prevClk === 0 && clk === 1) {
+        bits = [serIn, bits[0], bits[1], bits[2]];
+      }
+
+      nextInternal.prevClk = clk;
+      nextInternal.bits = bits;
+      outputs['out_ser'] = (bits[3] as SignalState);
+      break;
+    }
+
+    case 'SHIFT_REG_SIPO': {
+      const clk = getIn('in_clk') === 1 ? 1 : 0;
+      const rst = getIn('in_rst') === 1 ? 1 : 0;
+      const en = getIn('in_en') === 1 ? 1 : 0;
+      const serIn = getIn('in_ser') === 1 ? 1 : 0;
+      const prevClk = currentInternal.prevClk ?? 0;
+      let bits: number[] = currentInternal.bits ? [...currentInternal.bits] : [0, 0, 0, 0];
+
+      if (rst === 1) {
+        bits = [0, 0, 0, 0];
+      } else if (en === 1 && prevClk === 0 && clk === 1) {
+        bits = [serIn, bits[0], bits[1], bits[2]];
+      }
+
+      nextInternal.prevClk = clk;
+      nextInternal.bits = bits;
+      outputs['out_q0'] = (bits[0] as SignalState);
+      outputs['out_q1'] = (bits[1] as SignalState);
+      outputs['out_q2'] = (bits[2] as SignalState);
+      outputs['out_q3'] = (bits[3] as SignalState);
+      break;
+    }
+
+    case 'SHIFT_REG_PISO': {
+      const clk = getIn('in_clk') === 1 ? 1 : 0;
+      const mode = getIn('in_mode') === 1 ? 1 : 0; // 1 = Shift, 0 = Load
+      const serIn = getIn('in_ser') === 1 ? 1 : 0;
+      const rst = getIn('in_rst') === 1 ? 1 : 0;
+      const prevClk = currentInternal.prevClk ?? 0;
+      let bits: number[] = currentInternal.bits ? [...currentInternal.bits] : [0, 0, 0, 0];
+
+      if (rst === 1) {
+        bits = [0, 0, 0, 0];
+      } else if (mode === 0) {
+        bits = [
+          getIn('in_d0') === 1 ? 1 : 0,
+          getIn('in_d1') === 1 ? 1 : 0,
+          getIn('in_d2') === 1 ? 1 : 0,
+          getIn('in_d3') === 1 ? 1 : 0,
+        ];
+      } else if (prevClk === 0 && clk === 1) {
+        bits = [serIn, bits[0], bits[1], bits[2]];
+      }
+
+      nextInternal.prevClk = clk;
+      nextInternal.bits = bits;
+      const serOut = bits[3] as SignalState;
+      outputs['out_ser'] = serOut;
+      outputs['out_ser_bar'] = serOut === 1 ? 0 : 1;
+      break;
+    }
+
+    case 'SHIFT_REG_PIPO': {
+      const clk = getIn('in_clk') === 1 ? 1 : 0;
+      const load = getIn('in_load') === 1 ? 1 : 0;
+      const rst = getIn('in_rst') === 1 ? 1 : 0;
+      const prevClk = currentInternal.prevClk ?? 0;
+      let bits: number[] = currentInternal.bits ? [...currentInternal.bits] : [0, 0, 0, 0];
+
+      if (rst === 1) {
+        bits = [0, 0, 0, 0];
+      } else if (load === 1 && prevClk === 0 && clk === 1) {
+        bits = [
+          getIn('in_d0') === 1 ? 1 : 0,
+          getIn('in_d1') === 1 ? 1 : 0,
+          getIn('in_d2') === 1 ? 1 : 0,
+          getIn('in_d3') === 1 ? 1 : 0,
+        ];
+      }
+
+      nextInternal.prevClk = clk;
+      nextInternal.bits = bits;
+      outputs['out_q0'] = (bits[0] as SignalState);
+      outputs['out_q1'] = (bits[1] as SignalState);
+      outputs['out_q2'] = (bits[2] as SignalState);
+      outputs['out_q3'] = (bits[3] as SignalState);
+      break;
+    }
+
+    case 'UNIVERSAL_SHIFT_REG': {
+      const clk = getIn('in_clk') === 1 ? 1 : 0;
+      const rst = getIn('in_rst') === 1 ? 1 : 0;
+      const s0 = getIn('in_s0') === 1 ? 1 : 0;
+      const s1 = getIn('in_s1') === 1 ? 1 : 0;
+      const dsr = getIn('in_dsr') === 1 ? 1 : 0;
+      const dsl = getIn('in_dsl') === 1 ? 1 : 0;
+      const prevClk = currentInternal.prevClk ?? 0;
+      const mode = s1 * 2 + s0;
+      let bits: number[] = currentInternal.bits ? [...currentInternal.bits] : [0, 0, 0, 0];
+
+      if (rst === 1) {
+        bits = [0, 0, 0, 0];
+      } else if (prevClk === 0 && clk === 1) {
+        if (mode === 0) {
+          // Hold / No Change
+        } else if (mode === 1) {
+          // Shift Right (DSR -> Q0 -> Q1 -> Q2 -> Q3)
+          bits = [dsr, bits[0], bits[1], bits[2]];
+        } else if (mode === 2) {
+          // Shift Left (Q0 <- Q1 <- Q2 <- Q3 <- DSL)
+          bits = [bits[1], bits[2], bits[3], dsl];
+        } else if (mode === 3) {
+          // Parallel Load
+          bits = [
+            getIn('in_d0') === 1 ? 1 : 0,
+            getIn('in_d1') === 1 ? 1 : 0,
+            getIn('in_d2') === 1 ? 1 : 0,
+            getIn('in_d3') === 1 ? 1 : 0,
+          ];
+        }
+      }
+
+      nextInternal.prevClk = clk;
+      nextInternal.bits = bits;
+      nextInternal.mode = mode;
+      outputs['out_q0'] = (bits[0] as SignalState);
+      outputs['out_q1'] = (bits[1] as SignalState);
+      outputs['out_q2'] = (bits[2] as SignalState);
+      outputs['out_q3'] = (bits[3] as SignalState);
+      break;
+    }
+
+    case 'RING_COUNTER': {
+      const clk = getIn('in_clk') === 1 ? 1 : 0;
+      const rst = getIn('in_rst') === 1 ? 1 : 0;
+      const pr = getIn('in_pr') === 1 ? 1 : 0;
+      const prevClk = currentInternal.prevClk ?? 0;
+      let bits: number[] = currentInternal.bits ? [...currentInternal.bits] : [1, 0, 0, 0];
+
+      if (rst === 1) {
+        bits = [0, 0, 0, 0];
+      } else if (pr === 1) {
+        bits = [1, 0, 0, 0];
+      } else if (prevClk === 0 && clk === 1) {
+        const isAllZero = bits.every((b) => b === 0);
+        const lastBit = isAllZero ? 1 : bits[3];
+        bits = [lastBit, bits[0], bits[1], bits[2]];
+      }
+
+      nextInternal.prevClk = clk;
+      nextInternal.bits = bits;
+      outputs['out_q0'] = (bits[0] as SignalState);
+      outputs['out_q1'] = (bits[1] as SignalState);
+      outputs['out_q2'] = (bits[2] as SignalState);
+      outputs['out_q3'] = (bits[3] as SignalState);
+      break;
+    }
+
+    case 'JOHNSON_COUNTER': {
+      const clk = getIn('in_clk') === 1 ? 1 : 0;
+      const rst = getIn('in_rst') === 1 ? 1 : 0;
+      const prevClk = currentInternal.prevClk ?? 0;
+      let bits: number[] = currentInternal.bits ? [...currentInternal.bits] : [0, 0, 0, 0];
+
+      if (rst === 1) {
+        bits = [0, 0, 0, 0];
+      } else if (prevClk === 0 && clk === 1) {
+        const feedback = bits[3] === 1 ? 0 : 1; // Inverted feedback from Q3'
+        bits = [feedback, bits[0], bits[1], bits[2]];
+      }
+
+      nextInternal.prevClk = clk;
+      nextInternal.bits = bits;
+      outputs['out_q0'] = (bits[0] as SignalState);
+      outputs['out_q1'] = (bits[1] as SignalState);
+      outputs['out_q2'] = (bits[2] as SignalState);
+      outputs['out_q3'] = (bits[3] as SignalState);
       break;
     }
 

@@ -79,7 +79,7 @@ const CATEGORIES: { id: Category; label: string }[] = [
   { id: 'discrete', label: 'Discrete Electronics & Passives' },
   { id: 'amplifiers', label: 'Power Amplifiers (Class A-D)' },
   { id: 'gates', label: 'Logic Gates' },
-  { id: 'ics', label: 'ICs & Analog Blocks' },
+  { id: 'ics', label: 'Digital ICs, MUX/DEMUX & Registers' },
   { id: 'outputs', label: 'Outputs & Instruments' },
   { id: 'annotations', label: 'Annotations' },
 ];

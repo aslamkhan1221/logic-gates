@@ -544,4 +544,166 @@ export const PRESET_CIRCUITS: PresetCircuit[] = [
       ],
     },
   },
+
+  // 23. 4-BIT MAGNITUDE COMPARATOR (7485)
+  {
+    id: 'comparator_7485',
+    name: '⚖️ 23. 4-Bit Magnitude Comparator (7485 IC)',
+    description: 'Compares two 4-bit binary numbers A[3:0] and B[3:0] in real time, showing GT, EQ, and LT outputs.',
+    data: {
+      version: 1,
+      nodes: [
+        { id: 'sw_a3', type: 'SWITCH', label: 'A3 (MSB)', x: 60, y: 60, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 1 } },
+        { id: 'sw_a2', type: 'SWITCH', label: 'A2', x: 60, y: 140, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 0 } },
+        { id: 'sw_a1', type: 'SWITCH', label: 'A1', x: 60, y: 220, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 1 } },
+        { id: 'sw_a0', type: 'SWITCH', label: 'A0 (LSB)', x: 60, y: 300, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 0 } },
+
+        { id: 'sw_b3', type: 'SWITCH', label: 'B3 (MSB)', x: 160, y: 60, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 0 } },
+        { id: 'sw_b2', type: 'SWITCH', label: 'B2', x: 160, y: 140, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 1 } },
+        { id: 'sw_b1', type: 'SWITCH', label: 'B1', x: 160, y: 220, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 1 } },
+        { id: 'sw_b0', type: 'SWITCH', label: 'B0 (LSB)', x: 160, y: 300, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 0 } },
+
+        { id: 'comp_ic', type: 'COMPARATOR_4BIT', label: '7485 IC (4-Bit Comp)', x: 320, y: 120, width: 140, height: 160, ...createDefaultPortsForNode('COMPARATOR_4BIT'), state: {} },
+
+        { id: 'led_gt', type: 'LED_PROBE', label: 'A > B LED', x: 540, y: 100, width: 60, height: 60, ...createDefaultPortsForNode('LED_PROBE'), state: { value: 1 } },
+        { id: 'led_eq', type: 'LED_PROBE', label: 'A = B LED', x: 540, y: 170, width: 60, height: 60, ...createDefaultPortsForNode('LED_PROBE'), state: { value: 0 } },
+        { id: 'led_lt', type: 'LED_PROBE', label: 'A < B LED', x: 540, y: 240, width: 60, height: 60, ...createDefaultPortsForNode('LED_PROBE'), state: { value: 0 } },
+      ],
+      wires: [
+        { id: 'w_a3', fromNodeId: 'sw_a3', fromPortId: 'out_0', toNodeId: 'comp_ic', toPortId: 'in_a3', signal: 1 },
+        { id: 'w_a2', fromNodeId: 'sw_a2', fromPortId: 'out_0', toNodeId: 'comp_ic', toPortId: 'in_a2', signal: 0 },
+        { id: 'w_a1', fromNodeId: 'sw_a1', fromPortId: 'out_0', toNodeId: 'comp_ic', toPortId: 'in_a1', signal: 1 },
+        { id: 'w_a0', fromNodeId: 'sw_a0', fromPortId: 'out_0', toNodeId: 'comp_ic', toPortId: 'in_a0', signal: 0 },
+
+        { id: 'w_b3', fromNodeId: 'sw_b3', fromPortId: 'out_0', toNodeId: 'comp_ic', toPortId: 'in_b3', signal: 0 },
+        { id: 'w_b2', fromNodeId: 'sw_b2', fromPortId: 'out_0', toNodeId: 'comp_ic', toPortId: 'in_b2', signal: 1 },
+        { id: 'w_b1', fromNodeId: 'sw_b1', fromPortId: 'out_0', toNodeId: 'comp_ic', toPortId: 'in_b1', signal: 1 },
+        { id: 'w_b0', fromNodeId: 'sw_b0', fromPortId: 'out_0', toNodeId: 'comp_ic', toPortId: 'in_b0', signal: 0 },
+
+        { id: 'w_gt', fromNodeId: 'comp_ic', fromPortId: 'out_gt', toNodeId: 'led_gt', toPortId: 'in_0', signal: 1 },
+        { id: 'w_eq', fromNodeId: 'comp_ic', fromPortId: 'out_eq', toNodeId: 'led_eq', toPortId: 'in_0', signal: 0 },
+        { id: 'w_lt', fromNodeId: 'comp_ic', fromPortId: 'out_lt', toNodeId: 'led_lt', toPortId: 'in_0', signal: 0 },
+      ],
+    },
+  },
+
+  // 24. 8:1 MULTIPLEXER (74151)
+  {
+    id: 'mux_81_demo',
+    name: '🔀 24. 8-to-1 Multiplexer (74151 IC)',
+    description: 'Selects 1 of 8 data lines using 3-bit binary address (S2, S1, S0) with active-low strobe Enable.',
+    data: {
+      version: 1,
+      nodes: [
+        { id: 'clk_src', type: 'CLOCK', label: 'Data Pulse (1Hz)', x: 60, y: 160, width: 70, height: 70, ...createDefaultPortsForNode('CLOCK'), state: { value: 1 } },
+        { id: 'sw_s0', type: 'SWITCH', label: 'S0 (LSB)', x: 180, y: 320, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 1 } },
+        { id: 'sw_s1', type: 'SWITCH', label: 'S1', x: 260, y: 320, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 1 } },
+        { id: 'sw_s2', type: 'SWITCH', label: 'S2 (MSB)', x: 340, y: 320, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 0 } },
+        { id: 'vcc_en', type: 'CONST_HIGH', label: 'EN (Active High)', x: 260, y: 40, width: 60, height: 60, ...createDefaultPortsForNode('CONST_HIGH'), state: { value: 1 } },
+        { id: 'mux_ic', type: 'MUX_81', label: '74151 8:1 MUX', x: 240, y: 120, width: 140, height: 160, ...createDefaultPortsForNode('MUX_81'), state: {} },
+        { id: 'dso_mux', type: 'DSO_SCOPE', label: 'DSO Scope (Input vs MUX Y)', x: 460, y: 130, width: 160, height: 120, ...createDefaultPortsForNode('DSO_SCOPE'), state: {} },
+      ],
+      wires: [
+        { id: 'w_d3', fromNodeId: 'clk_src', fromPortId: 'out_0', toNodeId: 'mux_ic', toPortId: 'in_3', signal: 1 },
+        { id: 'w_s0', fromNodeId: 'sw_s0', fromPortId: 'out_0', toNodeId: 'mux_ic', toPortId: 'in_s0', signal: 1 },
+        { id: 'w_s1', fromNodeId: 'sw_s1', fromPortId: 'out_0', toNodeId: 'mux_ic', toPortId: 'in_s1', signal: 1 },
+        { id: 'w_s2', fromNodeId: 'sw_s2', fromPortId: 'out_0', toNodeId: 'mux_ic', toPortId: 'in_s2', signal: 0 },
+        { id: 'w_en', fromNodeId: 'vcc_en', fromPortId: 'out_0', toNodeId: 'mux_ic', toPortId: 'in_en', signal: 1 },
+        { id: 'w_ch1', fromNodeId: 'clk_src', fromPortId: 'out_0', toNodeId: 'dso_mux', toPortId: 'in_ch1', signal: 1 },
+        { id: 'w_ch2', fromNodeId: 'mux_ic', fromPortId: 'out_0', toNodeId: 'dso_mux', toPortId: 'in_ch2', signal: 1 },
+      ],
+    },
+  },
+
+  // 25. 1:8 DEMULTIPLEXER (74138)
+  {
+    id: 'demux_18_demo',
+    name: '🔀 25. 1-to-8 Demultiplexer (74138 IC)',
+    description: 'Routes a continuous clock stream to 1 of 8 output channels according to 3-bit binary select lines.',
+    data: {
+      version: 1,
+      nodes: [
+        { id: 'clk_in', type: 'CLOCK', label: 'Data In (2Hz)', x: 60, y: 150, width: 70, height: 70, ...createDefaultPortsForNode('CLOCK'), state: { value: 1 } },
+        { id: 'sw_s0', type: 'SWITCH', label: 'S0', x: 160, y: 320, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 0 } },
+        { id: 'sw_s1', type: 'SWITCH', label: 'S1', x: 240, y: 320, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 1 } },
+        { id: 'sw_s2', type: 'SWITCH', label: 'S2', x: 320, y: 320, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 0 } },
+        { id: 'vcc_en', type: 'CONST_HIGH', label: 'EN (1)', x: 240, y: 40, width: 60, height: 60, ...createDefaultPortsForNode('CONST_HIGH'), state: { value: 1 } },
+        { id: 'demux_ic', type: 'DEMUX_18', label: '74138 1:8 DEMUX', x: 220, y: 120, width: 140, height: 160, ...createDefaultPortsForNode('DEMUX_18'), state: {} },
+        { id: 'led_o2', type: 'LED_PROBE', label: 'O2 Active', x: 440, y: 140, width: 60, height: 60, ...createDefaultPortsForNode('LED_PROBE'), state: { value: 1 } },
+        { id: 'led_o3', type: 'LED_PROBE', label: 'O3 Inactive', x: 440, y: 220, width: 60, height: 60, ...createDefaultPortsForNode('LED_PROBE'), state: { value: 0 } },
+      ],
+      wires: [
+        { id: 'w_in', fromNodeId: 'clk_in', fromPortId: 'out_0', toNodeId: 'demux_ic', toPortId: 'in_0', signal: 1 },
+        { id: 'w_s0', fromNodeId: 'sw_s0', fromPortId: 'out_0', toNodeId: 'demux_ic', toPortId: 'in_s0', signal: 0 },
+        { id: 'w_s1', fromNodeId: 'sw_s1', fromPortId: 'out_0', toNodeId: 'demux_ic', toPortId: 'in_s1', signal: 1 },
+        { id: 'w_s2', fromNodeId: 'sw_s2', fromPortId: 'out_0', toNodeId: 'demux_ic', toPortId: 'in_s2', signal: 0 },
+        { id: 'w_en', fromNodeId: 'vcc_en', fromPortId: 'out_0', toNodeId: 'demux_ic', toPortId: 'in_en', signal: 1 },
+        { id: 'w_o2', fromNodeId: 'demux_ic', fromPortId: 'out_2', toNodeId: 'led_o2', toPortId: 'in_0', signal: 1 },
+        { id: 'w_o3', fromNodeId: 'demux_ic', fromPortId: 'out_3', toNodeId: 'led_o3', toPortId: 'in_0', signal: 0 },
+      ],
+    },
+  },
+
+  // 26. 4-BIT UNIVERSAL SHIFT REGISTER (74194)
+  {
+    id: 'usr_74194_demo',
+    name: '🔄 26. 4-Bit Universal Shift Register (74194 IC)',
+    description: 'Demonstrates 4 operational modes: Hold (00), Shift Right (01), Shift Left (10), and Parallel Load (11).',
+    data: {
+      version: 1,
+      nodes: [
+        { id: 'clk_gen', type: 'CLOCK', label: 'Clock (1Hz)', x: 60, y: 120, width: 70, height: 70, ...createDefaultPortsForNode('CLOCK'), state: { value: 0 } },
+        { id: 'sw_s0', type: 'SWITCH', label: 'S0 (Mode)', x: 60, y: 220, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 1 } },
+        { id: 'sw_s1', type: 'SWITCH', label: 'S1 (Mode)', x: 60, y: 310, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 0 } },
+        { id: 'sw_dsr', type: 'SWITCH', label: 'DSR (Serial Right In)', x: 240, y: 30, width: 70, height: 70, ...createDefaultPortsForNode('SWITCH'), state: { value: 1 } },
+
+        { id: 'usr_ic', type: 'UNIVERSAL_SHIFT_REG', label: '74194 Universal Register', x: 220, y: 130, width: 170, height: 140, ...createDefaultPortsForNode('UNIVERSAL_SHIFT_REG'), state: {} },
+
+        { id: 'hex_out', type: 'HEX_DISPLAY', label: 'Register State', x: 470, y: 120, width: 110, height: 130, ...createDefaultPortsForNode('HEX_DISPLAY'), state: {} },
+      ],
+      wires: [
+        { id: 'w_clk', fromNodeId: 'clk_gen', fromPortId: 'out_0', toNodeId: 'usr_ic', toPortId: 'in_clk', signal: 0 },
+        { id: 'w_s0', fromNodeId: 'sw_s0', fromPortId: 'out_0', toNodeId: 'usr_ic', toPortId: 'in_s0', signal: 1 },
+        { id: 'w_s1', fromNodeId: 'sw_s1', fromPortId: 'out_0', toNodeId: 'usr_ic', toPortId: 'in_s1', signal: 0 },
+        { id: 'w_dsr', fromNodeId: 'sw_dsr', fromPortId: 'out_0', toNodeId: 'usr_ic', toPortId: 'in_dsr', signal: 1 },
+
+        { id: 'w_q0', fromNodeId: 'usr_ic', fromPortId: 'out_q0', toNodeId: 'hex_out', toPortId: 'in_0', signal: 0 },
+        { id: 'w_q1', fromNodeId: 'usr_ic', fromPortId: 'out_q1', toNodeId: 'hex_out', toPortId: 'in_1', signal: 0 },
+        { id: 'w_q2', fromNodeId: 'usr_ic', fromPortId: 'out_q2', toNodeId: 'hex_out', toPortId: 'in_2', signal: 0 },
+        { id: 'w_q3', fromNodeId: 'usr_ic', fromPortId: 'out_q3', toNodeId: 'hex_out', toPortId: 'in_3', signal: 0 },
+      ],
+    },
+  },
+
+  // 27. 4-BIT RING & JOHNSON COUNTERS
+  {
+    id: 'ring_johnson_demo',
+    name: '🔁 27. 4-Bit Ring & Johnson Counter Comparison',
+    description: 'Compares 4-bit 1-hot Ring Counter (4 states) vs 4-bit Mobius/Johnson Twisted Ring Counter (8 states).',
+    data: {
+      version: 1,
+      nodes: [
+        { id: 'clk_shared', type: 'CLOCK', label: 'Clock (1Hz)', x: 60, y: 190, width: 70, height: 70, ...createDefaultPortsForNode('CLOCK'), state: { value: 0 } },
+        { id: 'ring_ic', type: 'RING_COUNTER', label: 'Ring Counter (1000->0100...)', x: 200, y: 90, width: 140, height: 120, ...createDefaultPortsForNode('RING_COUNTER'), state: {} },
+        { id: 'johnson_ic', type: 'JOHNSON_COUNTER', label: 'Johnson Counter (8 States)', x: 200, y: 250, width: 140, height: 120, ...createDefaultPortsForNode('JOHNSON_COUNTER'), state: {} },
+
+        { id: 'hex_ring', type: 'HEX_DISPLAY', label: 'Ring Out', x: 420, y: 80, width: 100, height: 120, ...createDefaultPortsForNode('HEX_DISPLAY'), state: {} },
+        { id: 'hex_johnson', type: 'HEX_DISPLAY', label: 'Johnson Out', x: 420, y: 250, width: 100, height: 120, ...createDefaultPortsForNode('HEX_DISPLAY'), state: {} },
+      ],
+      wires: [
+        { id: 'w_c1', fromNodeId: 'clk_shared', fromPortId: 'out_0', toNodeId: 'ring_ic', toPortId: 'in_clk', signal: 0 },
+        { id: 'w_c2', fromNodeId: 'clk_shared', fromPortId: 'out_0', toNodeId: 'johnson_ic', toPortId: 'in_clk', signal: 0 },
+
+        { id: 'w_r0', fromNodeId: 'ring_ic', fromPortId: 'out_q0', toNodeId: 'hex_ring', toPortId: 'in_0', signal: 1 },
+        { id: 'w_r1', fromNodeId: 'ring_ic', fromPortId: 'out_q1', toNodeId: 'hex_ring', toPortId: 'in_1', signal: 0 },
+        { id: 'w_r2', fromNodeId: 'ring_ic', fromPortId: 'out_q2', toNodeId: 'hex_ring', toPortId: 'in_2', signal: 0 },
+        { id: 'w_r3', fromNodeId: 'ring_ic', fromPortId: 'out_q3', toNodeId: 'hex_ring', toPortId: 'in_3', signal: 0 },
+
+        { id: 'w_j0', fromNodeId: 'johnson_ic', fromPortId: 'out_q0', toNodeId: 'hex_johnson', toPortId: 'in_0', signal: 0 },
+        { id: 'w_j1', fromNodeId: 'johnson_ic', fromPortId: 'out_q1', toNodeId: 'hex_johnson', toPortId: 'in_1', signal: 0 },
+        { id: 'w_j2', fromNodeId: 'johnson_ic', fromPortId: 'out_q2', toNodeId: 'hex_johnson', toPortId: 'in_2', signal: 0 },
+        { id: 'w_j3', fromNodeId: 'johnson_ic', fromPortId: 'out_q3', toNodeId: 'hex_johnson', toPortId: 'in_3', signal: 0 },
+      ],
+    },
+  },
 ];

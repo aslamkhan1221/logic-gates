@@ -30,13 +30,34 @@ export type NodeType =
   | 'NPN_BJT'
   | 'PNP_BJT'
   | 'MOSFET_N'
-  // Integrated Circuits & Analog
+  // Integrated Circuits & Digital Blocks
   | 'SR_LATCH'
   | 'D_FLIPFLOP'
   | 'JK_FLIPFLOP'
   | 'T_FLIPFLOP'
+  // Comparators
+  | 'COMPARATOR_1BIT'
+  | 'COMPARATOR_2BIT'
+  | 'COMPARATOR_4BIT'
+  // Multiplexers
   | 'MUX_21'
+  | 'MUX_41'
+  | 'MUX_81'
+  | 'MUX_161'
+  // De-multiplexers
   | 'DEMUX_12'
+  | 'DEMUX_14'
+  | 'DEMUX_18'
+  | 'DEMUX_116'
+  // Shift Registers & Specialized Counters
+  | 'SHIFT_REG_SISO'
+  | 'SHIFT_REG_SIPO'
+  | 'SHIFT_REG_PISO'
+  | 'SHIFT_REG_PIPO'
+  | 'UNIVERSAL_SHIFT_REG'
+  | 'RING_COUNTER'
+  | 'JOHNSON_COUNTER'
+  // Arithmetic & Other ICs
   | 'HALF_ADDER'
   | 'FULL_ADDER'
   | 'OP_AMP'
