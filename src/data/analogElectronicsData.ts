@@ -1132,7 +1132,7 @@ export const ANALOG_ELECTRONICS_UNITS: Unit[] = [
   {
     id: 'ae-unit-2',
     subjectId: 'analog-electronics',
-    unitId: 'ae-unit-2',
+    unitNumber: 'Unit II',
     title: 'Op-Amp and its Applications',
     subtitle: 'IC-741 Architecture, Parameters, Closed-Loop Amps, Math Applications, Converters & Comparators',
     description: 'Master Operational Amplifiers (Op-Amps), internal block diagram, IC-741 pinout, electrical parameters (CMRR, Slew Rate, Offsets), Inverting/Non-Inverting amps, Adders, Subtractors, Integrators, Differentiators, Sample & Hold circuits, I-V/V-I converters, Zero Crossing Detectors, Schmitt Triggers, Window Detectors, and Peak Detectors.',

@@ -10,10 +10,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Radio,
-  FolderUp
+  FolderUp,
+  Layers,
 } from 'lucide-react';
 
-export type NavTab = 'dashboard' | 'simulator' | 'practice' | 'quiz' | 'exam-notes' | 'uploaded-notes' | 'previous-papers' | 'settings' | 'iot-simulator';
+export type NavTab = 'dashboard' | 'simulator' | 'plc-simulator' | 'iot-simulator' | 'practice' | 'quiz' | 'exam-notes' | 'uploaded-notes' | 'previous-papers' | 'settings';
 
 interface Props {
   activeTab: NavTab;
@@ -30,7 +31,8 @@ export const ExamNotesSidebar: React.FC<Props> = ({
 }) => {
   const menuItems: { id: NavTab; label: string; icon: React.ReactNode; badge?: string }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
-    { id: 'simulator', label: 'Simulator', icon: <Cpu size={18} /> },
+    { id: 'simulator', label: 'Logic Simulator', icon: <Cpu size={18} /> },
+    { id: 'plc-simulator', label: 'PLC Simulator', icon: <Layers size={18} />, badge: 'PRO' },
     { id: 'iot-simulator', label: 'IoT Simulator', icon: <Radio size={18} />, badge: 'LIVE' },
     { id: 'practice', label: 'Practice', icon: <PenTool size={18} /> },
     { id: 'quiz', label: 'Quiz', icon: <HelpCircle size={18} /> },

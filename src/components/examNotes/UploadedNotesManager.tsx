@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Upload,
   FileText,
   File,
   FileSpreadsheet,
@@ -16,9 +15,6 @@ import {
   Search,
   Plus,
   FolderUp,
-  Sparkles,
-  BookOpen,
-  Tag,
   AlertCircle,
   Layers,
   ChevronDown

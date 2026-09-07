@@ -18,6 +18,7 @@ import { ExamNotesSidebar, type NavTab } from './components/examNotes/ExamNotesS
 import { ExamNotesHome } from './components/examNotes/ExamNotesHome';
 import { PracticeSection } from './components/examNotes/PracticeSection';
 import { UploadedNotesManager } from './components/examNotes/UploadedNotesManager';
+import { PLCSimulator } from './components/plc/PLCSimulator';
 import type { UserNote } from './types/examNotes';
 
 export const App: React.FC = () => {
@@ -1043,6 +1044,10 @@ export const App: React.FC = () => {
             </>
           )}
 
+          {activeTab === 'plc-simulator' && (
+            <PLCSimulator />
+          )}
+
           {activeTab === 'iot-simulator' && (
             <div style={{ flex: 1, width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#0f172a' }}>
               <iframe
@@ -1077,7 +1082,7 @@ export const App: React.FC = () => {
             </div>
           )}
 
-          {(activeTab !== 'exam-notes' && activeTab !== 'simulator' && activeTab !== 'iot-simulator' && activeTab !== 'previous-papers') && (
+          {(activeTab !== 'exam-notes' && activeTab !== 'simulator' && activeTab !== 'plc-simulator' && activeTab !== 'iot-simulator' && activeTab !== 'previous-papers') && (
             <div style={{
               flex: 1,
               padding: '40px',

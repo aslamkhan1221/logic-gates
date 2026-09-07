@@ -1,23 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import type { Topic, Unit, Subject } from '../../types/examNotes';
-import { SUBJECTS as DEFAULT_SUBJECTS, DIGITAL_TECHNIQUE_UNITS, ANALOG_ELECTRONICS_UNITS, ALL_EXAM_NOTES_UNITS } from '../../data/examNotesData';
+import { DIGITAL_TECHNIQUE_UNITS, ANALOG_ELECTRONICS_UNITS, ALL_EXAM_NOTES_UNITS } from '../../data/examNotesData';
 import { getAllSubjects, addCustomSubject } from '../../utils/subjectStorage';
 import { TopicViewer } from './TopicViewer';
 import { AITutorBot } from './AITutorBot';
 import { UploadedNotesManager } from './UploadedNotesManager';
 import {
   Search,
-  BookOpen,
   Sparkles,
   ArrowRight,
-  RefreshCw,
   CheckCircle,
   Layers,
-  FolderUp,
   ArrowLeft,
   Plus,
   Check,
-  FileText
 } from 'lucide-react';
 
 interface Props {
@@ -619,7 +615,6 @@ export const ExamNotesHome: React.FC<Props> = ({
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
                           {chapTopics.map((topic) => {
                             const isDone = completedTopicIds.includes(topic.id);
-                            const isMarked = bookmarkedTopicIds.includes(topic.id);
 
                             return (
                               <div

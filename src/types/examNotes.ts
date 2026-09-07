@@ -49,9 +49,11 @@ export interface Topic {
   analogDiagramType?:
     | 'power-amp-class-a'
     | 'power-amp-push-pull'
+    | 'power-amp-transformerless'
     | 'power-amp-class-c'
     | 'heat-sink-thermal'
     | 'opamp-block-pinout'
+    | 'opamp-open-closed-loop'
     | 'opamp-inverting-noninverting'
     | 'opamp-adder-subtractor'
     | 'opamp-integrator-differentiator'
