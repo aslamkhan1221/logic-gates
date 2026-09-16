@@ -15,6 +15,262 @@ export interface PLCPreset {
 
 export const PLC_PRESETS: PLCPreset[] = [
   {
+    id: 'allen_bradley_sequence',
+    name: 'Industrial Multi-Timer Sequencer (RSLogix Demo)',
+    category: 'Timers & Counters',
+    description: 'Classic Allen-Bradley / LogixPro industrial sequence with interlocking bit registers (B:0.6, B:0.2), cascaded TON / TOF timers, counter done permissive, and direct output coils.',
+    difficulty: 'Intermediate',
+    tagsMapping: {
+      inputs: [
+        { address: 'I:0/1', name: 'I:0/1', role: 'Stop Interlock Pushbutton', type: 'MOMENTARY_NC' },
+        { address: 'I:0/0', name: 'I:0/0', role: 'Cycle Start Trigger', type: 'MOMENTARY_NO' },
+      ],
+      outputs: [
+        { address: 'O:0/1', name: 'O:0/1', role: 'Sequence Output Solenoid' },
+        { address: 'O:0/0', name: 'O:0/0', role: 'System Active Lamp' },
+      ],
+    },
+    rungs: [
+      {
+        id: 'r_ab_1',
+        rungNumber: 1,
+        title: 'Rung 1: Latch Relay & Counter Permissive',
+        comment: 'Branch contact C:0/DN or B:0/6 energizes internal relay B:0/6 through stop permissive I:0/1.',
+        isEnabled: true,
+        items: [
+          {
+            id: 'b_ab_branch1',
+            isParallelBranch: true,
+            paths: [
+              {
+                id: 'p_ab_c0',
+                elements: [
+                  {
+                    id: 'e_c0_dn',
+                    type: 'NO',
+                    category: 'contact',
+                    tag: 'C:0/DN',
+                    address: 'C:0/DN',
+                    label: 'C:0/DN',
+                  },
+                ],
+              },
+              {
+                id: 'p_ab_b06',
+                elements: [
+                  {
+                    id: 'e_b06_in',
+                    type: 'NO',
+                    category: 'contact',
+                    tag: 'B:0/6',
+                    address: 'B:0/6',
+                    label: 'B:0/6',
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            id: 'e_i01_nc',
+            type: 'NC',
+            category: 'contact',
+            tag: 'I:0/1',
+            address: 'I:0/1',
+            label: 'I:0/1',
+          },
+        ],
+        outputs: [
+          {
+            id: 'e_b06_coil',
+            type: 'COIL',
+            category: 'coil',
+            tag: 'B:0/6',
+            address: 'B:0/6',
+            label: 'B:0/6',
+          },
+        ],
+      },
+      {
+        id: 'r_ab_2',
+        rungNumber: 2,
+        title: 'Rung 2: Permissive Interlock to Output Solenoid O:0/1 & B:0/2',
+        comment: 'Triple parallel branch energizes output coils O:0/1 and B:0/2 if Timer 0 is not done.',
+        isEnabled: true,
+        items: [
+          {
+            id: 'b_ab_branch2',
+            isParallelBranch: true,
+            paths: [
+              {
+                id: 'p_c0_2',
+                elements: [
+                  {
+                    id: 'e_c0_dn_2',
+                    type: 'NO',
+                    category: 'contact',
+                    tag: 'C:0/DN',
+                    address: 'C:0/DN',
+                    label: 'C:0/DN',
+                  },
+                ],
+              },
+              {
+                id: 'p_b06_2',
+                elements: [
+                  {
+                    id: 'e_b06_2',
+                    type: 'NO',
+                    category: 'contact',
+                    tag: 'B:0/6',
+                    address: 'B:0/6',
+                    label: 'B:0/6',
+                  },
+                ],
+              },
+              {
+                id: 'p_t2_2',
+                elements: [
+                  {
+                    id: 'e_t2_dn_2',
+                    type: 'NO',
+                    category: 'contact',
+                    tag: 'T:2/DN',
+                    address: 'T:2/DN',
+                    label: 'T:2/DN',
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            id: 'e_b06_series',
+            type: 'NO',
+            category: 'contact',
+            tag: 'B:0/6',
+            address: 'B:0/6',
+            label: 'B:0/6',
+          },
+          {
+            id: 'e_b00_series',
+            type: 'NO',
+            category: 'contact',
+            tag: 'B:0/0',
+            address: 'B:0/0',
+            label: 'B:0/0',
+          },
+          {
+            id: 'e_t0dn_nc',
+            type: 'NC',
+            category: 'contact',
+            tag: 'T:0/DN',
+            address: 'T:0/DN',
+            label: 'T:0/DN',
+          },
+        ],
+        outputs: [
+          {
+            id: 'e_o01_coil',
+            type: 'COIL',
+            category: 'coil',
+            tag: 'O:0/1',
+            address: 'O:0/1',
+            label: 'O:0/1',
+          },
+          {
+            id: 'e_b02_coil',
+            type: 'COIL',
+            category: 'coil',
+            tag: 'B:0/2',
+            address: 'B:0/2',
+            label: 'B:0/2',
+          },
+        ],
+      },
+      {
+        id: 'r_ab_3',
+        rungNumber: 3,
+        title: 'Rung 3: Timer On-Delay (TON) T:0',
+        comment: 'Energized by B:0/2, runs TON timer with Preset 80 (8.0s). Drives T:0/DN and T:0/TT.',
+        isEnabled: true,
+        items: [
+          {
+            id: 'e_b02_no',
+            type: 'NO',
+            category: 'contact',
+            tag: 'B:0/2',
+            address: 'B:0/2',
+            label: 'B:0/2',
+          },
+          {
+            id: 'e_ton_t0',
+            type: 'TON',
+            category: 'timer',
+            tag: 'Timer On-Delay',
+            address: 'T:0',
+            label: 'T:0',
+            presetTimeMs: 8000,
+            timeBase: 0.1,
+          },
+        ],
+        outputs: [
+          {
+            id: 'e_t0_dn_coil',
+            type: 'COIL',
+            category: 'coil',
+            tag: 'T:0/DN',
+            address: 'T:0/DN',
+            label: 'T:0/DN',
+          },
+          {
+            id: 'e_t0_tt_coil',
+            type: 'COIL',
+            category: 'coil',
+            tag: 'T:0/TT',
+            address: 'T:0/TT',
+            label: 'T:0/TT',
+          },
+        ],
+      },
+      {
+        id: 'r_ab_4',
+        rungNumber: 4,
+        title: 'Rung 4: Timer Off-Delay (TOF) T:2',
+        comment: 'Triggered by Timer Timing bit T:0/TT, operates TOF timer driving T:2/DN.',
+        isEnabled: true,
+        items: [
+          {
+            id: 'e_t0_tt_no',
+            type: 'NO',
+            category: 'contact',
+            tag: 'T:0/TT',
+            address: 'T:0/TT',
+            label: 'T:0/TT',
+          },
+          {
+            id: 'e_tof_t2',
+            type: 'TOF',
+            category: 'timer',
+            tag: 'Timer Off-Delay',
+            address: 'T:2',
+            label: 'T:2',
+            presetTimeMs: 5000,
+            timeBase: 0.1,
+          },
+        ],
+        outputs: [
+          {
+            id: 'e_t2_dn_coil',
+            type: 'COIL',
+            category: 'coil',
+            tag: 'T:2/DN',
+            address: 'T:2/DN',
+            label: 'T:2/DN',
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: 'dol_motor_starter',
     name: 'DOL Motor Starter with Seal-In & Interlocks',
     category: 'Motor Drives',

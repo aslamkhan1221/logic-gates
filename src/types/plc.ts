@@ -183,6 +183,7 @@ export interface PLCSimulationStats {
 
 // Plant Simulation Scenario Types
 export type PLCScenarioId = 
+  | 'adaptive_ladder'
   | 'dol_motor'
   | 'conveyor_sorting'
   | 'tank_level'

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import type { PLCLadderElement, PLCElementType } from '../../types/plc';
 import { X, Trash2, Check, Sliders, Zap, Tag, Clock, Hash, Scale, Calculator } from 'lucide-react';
 
+import { formatPLCAddress } from '../../engine/plcEngine';
+
 interface Props {
   element: PLCLadderElement | null;
   onSave: (updated: PLCLadderElement) => void;
@@ -18,7 +20,7 @@ export const PLCEditElementModal: React.FC<Props> = ({
   if (!element) return null;
 
   const [tag, setTag] = useState(element.tag || '');
-  const [address, setAddress] = useState(element.address || '');
+  const [address, setAddress] = useState(formatPLCAddress(element.address || ''));
   const [label, setLabel] = useState(element.label || '');
   const [type, setType] = useState<PLCElementType>(element.type);
   const [presetTimeMs, setPresetTimeMs] = useState<number>(element.presetTimeMs || 3000);
@@ -28,11 +30,12 @@ export const PLCEditElementModal: React.FC<Props> = ({
   const [destination, setDestination] = useState(element.destination || 'D0');
 
   const handleSave = () => {
+    const formattedAddr = formatPLCAddress(address.trim() || element.address);
     onSave({
       ...element,
       type,
-      tag: tag.trim() || element.tag,
-      address: address.trim().toUpperCase() || element.address,
+      tag: tag.trim() || formattedAddr,
+      address: formattedAddr,
       label: label.trim(),
       presetTimeMs: element.category === 'timer' ? Number(presetTimeMs) : undefined,
       presetCount: element.category === 'counter' ? Number(presetCount) : undefined,
@@ -43,12 +46,12 @@ export const PLCEditElementModal: React.FC<Props> = ({
     onClose();
   };
 
-  // Pre-configured address recommendations
-  const inputAddresses = ['X0', 'X1', 'X2', 'X3', 'X4', 'X5', 'X6', 'X7'];
-  const outputAddresses = ['Y0', 'Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6', 'Y7'];
-  const memoryAddresses = ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7'];
-  const timerAddresses = ['T0.DN', 'T1.DN', 'T2.DN', 'T3.DN', 'T0.TT', 'T1.TT'];
-  const counterAddresses = ['C0.DN', 'C1.DN', 'C2.DN', 'C3.DN'];
+  // Pre-configured File:Word/Bit address recommendations (Allen-Bradley Standard)
+  const inputAddresses = ['I:0/0', 'I:0/1', 'I:0/2', 'I:0/3', 'I:0/4', 'I:0/5', 'I:0/6', 'I:0/7'];
+  const outputAddresses = ['O:0/0', 'O:0/1', 'O:0/2', 'O:0/3', 'O:0/4', 'O:0/5', 'O:0/6', 'O:0/7'];
+  const memoryAddresses = ['B:0/0', 'B:0/1', 'B:0/2', 'B:0/3', 'B:0/4', 'B:0/5', 'B:0/6', 'B:0/7'];
+  const timerAddresses = ['T:0/DN', 'T:1/DN', 'T:2/DN', 'T:3/DN', 'T:0/TT', 'T:1/TT', 'T:0/EN'];
+  const counterAddresses = ['C:0/DN', 'C:1/DN', 'C:2/DN', 'C:3/DN', 'C:0/CU'];
 
   return (
     <div style={{

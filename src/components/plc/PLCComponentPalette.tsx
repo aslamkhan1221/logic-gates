@@ -3,707 +3,601 @@ import type {
   PLCElementType,
   PLCElementCategory,
   PLCLadderElement,
+  PLCRunMode,
 } from '../../types/plc';
 import {
-  ToggleLeft,
-  Clock,
-  Hash,
+  Play,
+  Pause,
+  RotateCcw,
+  StepForward,
   Scale,
+  Clock,
+  Binary,
   Calculator,
-  GitBranch,
-  Search,
+  Repeat,
+  Star,
+  Plus,
+  Lock,
   Zap,
-  Info,
-  Layers,
-  ArrowRight,
 } from 'lucide-react';
 
-interface PaletteItemDefinition {
-  type: PLCElementType;
-  category: PLCElementCategory;
-  name: string;
-  symbol: string;
-  defaultTag: string;
-  defaultAddress: string;
-  description: string;
-  iecStandard: string;
-  badge?: string;
-  presetTimeMs?: number;
-  presetCount?: number;
-  sourceA?: string;
-  sourceB?: string;
-  destination?: string;
-}
-
-const PALETTE_DEFINITIONS: PaletteItemDefinition[] = [
-  // --- CONTACTS ---
-  {
-    type: 'NO',
-    category: 'contact',
-    name: 'NO Contact',
-    symbol: '—[ ]—',
-    defaultTag: 'Start_PB',
-    defaultAddress: 'X0',
-    description: 'Normally Open (Examine if Closed). Conducts power when tag is HIGH / 1.',
-    iecStandard: 'IEC 61131-3 Contact',
-  },
-  {
-    type: 'NC',
-    category: 'contact',
-    name: 'NC Contact',
-    symbol: '—[/]—',
-    defaultTag: 'Stop_PB',
-    defaultAddress: 'X1',
-    description: 'Normally Closed (Examine if Open). Conducts power when tag is LOW / 0.',
-    iecStandard: 'IEC 61131-3 Inverted Contact',
-  },
-  {
-    type: 'RISING_EDGE',
-    category: 'contact',
-    name: 'Positive Edge (P)',
-    symbol: '—[P]—',
-    defaultTag: 'Pulse_Trigger',
-    defaultAddress: 'X0',
-    description: 'R_TRIG One-shot pulse: Conducts power for exactly 1 scan cycle on 0 → 1 transition.',
-    iecStandard: 'IEC 61131-3 Rising Edge',
-    badge: 'PULSE',
-  },
-  {
-    type: 'FALLING_EDGE',
-    category: 'contact',
-    name: 'Negative Edge (N)',
-    symbol: '—[N]—',
-    defaultTag: 'Release_Trigger',
-    defaultAddress: 'X0',
-    description: 'F_TRIG One-shot pulse: Conducts power for exactly 1 scan cycle on 1 → 0 transition.',
-    iecStandard: 'IEC 61131-3 Falling Edge',
-    badge: 'PULSE',
-  },
-
-  // --- COILS & OUTPUTS ---
-  {
-    type: 'COIL',
-    category: 'coil',
-    name: 'Output Coil',
-    symbol: '—( )—',
-    defaultTag: 'Motor_Run',
-    defaultAddress: 'Y0',
-    description: 'Standard energize coil. Turns tag ON when rung is True, OFF when False.',
-    iecStandard: 'IEC 61131-3 Direct Output',
-  },
-  {
-    type: 'NEGATED_COIL',
-    category: 'coil',
-    name: 'Inverted Coil',
-    symbol: '—(/)—',
-    defaultTag: 'Idle_Lamp',
-    defaultAddress: 'Y1',
-    description: 'Inverted coil. Turns tag ON when rung is False, OFF when True.',
-    iecStandard: 'IEC 61131-3 Inverted Coil',
-  },
-  {
-    type: 'SET_COIL',
-    category: 'coil',
-    name: 'Set / Latch Coil',
-    symbol: '—(S)—',
-    defaultTag: 'Alarm_Latch',
-    defaultAddress: 'M0',
-    description: 'Latches tag to TRUE when rung is energized. Stays TRUE even after rung power is lost.',
-    iecStandard: 'IEC 61131-3 Set (Latch)',
-    badge: 'LATCH',
-  },
-  {
-    type: 'RESET_COIL',
-    category: 'coil',
-    name: 'Reset / Unlatch Coil',
-    symbol: '—(R)—',
-    defaultTag: 'Alarm_Latch',
-    defaultAddress: 'M0',
-    description: 'Unlatches / clears tag to FALSE when rung is energized.',
-    iecStandard: 'IEC 61131-3 Reset (Unlatch)',
-    badge: 'RESET',
-  },
-  {
-    type: 'TOGGLE_COIL',
-    category: 'coil',
-    name: 'Toggle Coil',
-    symbol: '—(T)—',
-    defaultTag: 'Mode_Toggle',
-    defaultAddress: 'M1',
-    description: 'Toggles output bit state (0↔1) on every rising edge transition of rung power.',
-    iecStandard: 'Flip-Flop Toggle',
-  },
-
-  // --- TIMERS ---
-  {
-    type: 'TON',
-    category: 'timer',
-    name: 'TON (On-Delay)',
-    symbol: '[ TON ]',
-    defaultTag: 'Delay_Timer',
-    defaultAddress: 'T0',
-    presetTimeMs: 3000,
-    description: 'Timer On-Delay: Accumulates elapsed time while energized. Output Q/DN turns ON after PT ms.',
-    iecStandard: 'IEC 61131-3 TON Function Block',
-    badge: 'TIMER',
-  },
-  {
-    type: 'TOF',
-    category: 'timer',
-    name: 'TOF (Off-Delay)',
-    symbol: '[ TOF ]',
-    defaultTag: 'Off_Delay_Timer',
-    defaultAddress: 'T1',
-    presetTimeMs: 3000,
-    description: 'Timer Off-Delay: Output stays ON while energized and continues for PT ms after rung goes false.',
-    iecStandard: 'IEC 61131-3 TOF Function Block',
-    badge: 'TIMER',
-  },
-  {
-    type: 'TP',
-    category: 'timer',
-    name: 'TP (Pulse Timer)',
-    symbol: '[ TP ]',
-    defaultTag: 'Pulse_Timer',
-    defaultAddress: 'T2',
-    presetTimeMs: 2000,
-    description: 'Pulse Timer: Generates an output pulse of exact duration PT when triggered.',
-    iecStandard: 'IEC 61131-3 TP Block',
-    badge: 'TIMER',
-  },
-  {
-    type: 'RTO',
-    category: 'timer',
-    name: 'RTO (Retentive Timer)',
-    symbol: '[ RTO ]',
-    defaultTag: 'Retentive_Timer',
-    defaultAddress: 'T3',
-    presetTimeMs: 5000,
-    description: 'Retentive Timer On-Delay: Retains accumulated time if rung goes false. Resets only via RES.',
-    iecStandard: 'Allen-Bradley / IEC Retentive',
-    badge: 'TIMER',
-  },
-
-  // --- COUNTERS ---
-  {
-    type: 'CTU',
-    category: 'counter',
-    name: 'CTU (Count Up)',
-    symbol: '[ CTU ]',
-    defaultTag: 'Parts_Counter',
-    defaultAddress: 'C0',
-    presetCount: 5,
-    description: 'Up-Counter: Increments CV on each 0→1 pulse. Output Q/DN turns ON when CV >= PV.',
-    iecStandard: 'IEC 61131-3 CTU Block',
-    badge: 'COUNTER',
-  },
-  {
-    type: 'CTD',
-    category: 'counter',
-    name: 'CTD (Count Down)',
-    symbol: '[ CTD ]',
-    defaultTag: 'Batch_Remaining',
-    defaultAddress: 'C1',
-    presetCount: 10,
-    description: 'Down-Counter: Decrements count from PV down to 0. Output Q turns ON when CV <= 0.',
-    iecStandard: 'IEC 61131-3 CTD Block',
-    badge: 'COUNTER',
-  },
-  {
-    type: 'CTR_RESET',
-    category: 'counter',
-    name: 'Counter Reset Coil',
-    symbol: '—(RES)—',
-    defaultTag: 'Reset_Counter',
-    defaultAddress: 'C0',
-    description: 'Resets the targeted counter accumulator CV to 0 and clears Done bit.',
-    iecStandard: 'Counter Reset',
-  },
-
-  // --- COMPARATORS ---
-  {
-    type: 'EQU',
-    category: 'comparator',
-    name: 'EQU (Equal ==)',
-    symbol: '[ == ]',
-    defaultTag: 'Is_Equal',
-    defaultAddress: 'D0',
-    sourceA: 'D0',
-    sourceB: '50',
-    description: 'Compares Source A == Source B. Passes power if values are equal.',
-    iecStandard: 'IEC 61131-3 EQU',
-    badge: 'COMP',
-  },
-  {
-    type: 'NEQ',
-    category: 'comparator',
-    name: 'NEQ (Not Equal !=)',
-    symbol: '[ != ]',
-    defaultTag: 'Not_Equal',
-    defaultAddress: 'D0',
-    sourceA: 'D0',
-    sourceB: '0',
-    description: 'Compares Source A != Source B. Passes power if values are not equal.',
-    iecStandard: 'IEC 61131-3 NEQ',
-    badge: 'COMP',
-  },
-  {
-    type: 'GT',
-    category: 'comparator',
-    name: 'GT (Greater Than >)',
-    symbol: '[ > ]',
-    defaultTag: 'High_Threshold',
-    defaultAddress: 'D0',
-    sourceA: 'D0',
-    sourceB: '75',
-    description: 'Compares Source A > Source B. Passes power if A exceeds B.',
-    iecStandard: 'IEC 61131-3 GT',
-    badge: 'COMP',
-  },
-  {
-    type: 'LT',
-    category: 'comparator',
-    name: 'LT (Less Than <)',
-    symbol: '[ < ]',
-    defaultTag: 'Low_Threshold',
-    defaultAddress: 'D0',
-    sourceA: 'D0',
-    sourceB: '40',
-    description: 'Compares Source A < Source B. Passes power if A is below B.',
-    iecStandard: 'IEC 61131-3 LT',
-    badge: 'COMP',
-  },
-  {
-    type: 'GEQ',
-    category: 'comparator',
-    name: 'GEQ (Greater or Equal >=)',
-    symbol: '[ >= ]',
-    defaultTag: 'Ge_Check',
-    defaultAddress: 'D0',
-    sourceA: 'D0',
-    sourceB: '100',
-    description: 'Compares Source A >= Source B. Passes power if A is greater than or equal to B.',
-    iecStandard: 'IEC 61131-3 GE',
-    badge: 'COMP',
-  },
-  {
-    type: 'LEQ',
-    category: 'comparator',
-    name: 'LEQ (Less or Equal <=)',
-    symbol: '[ <= ]',
-    defaultTag: 'Le_Check',
-    defaultAddress: 'D0',
-    sourceA: 'D0',
-    sourceB: '20',
-    description: 'Compares Source A <= Source B. Passes power if A is less than or equal to B.',
-    iecStandard: 'IEC 61131-3 LE',
-    badge: 'COMP',
-  },
-
-  // --- MATH & DATA ---
-  {
-    type: 'ADD',
-    category: 'math',
-    name: 'ADD (Addition)',
-    symbol: '[ ADD ]',
-    defaultTag: 'Add_Calc',
-    defaultAddress: 'D0',
-    sourceA: 'D0',
-    sourceB: '10',
-    destination: 'D1',
-    description: 'Computes Dest := SourceA + SourceB when rung is energized.',
-    iecStandard: 'IEC 61131-3 ADD',
-    badge: 'MATH',
-  },
-  {
-    type: 'SUB',
-    category: 'math',
-    name: 'SUB (Subtraction)',
-    symbol: '[ SUB ]',
-    defaultTag: 'Sub_Calc',
-    defaultAddress: 'D0',
-    sourceA: 'D0',
-    sourceB: '5',
-    destination: 'D1',
-    description: 'Computes Dest := SourceA - SourceB when rung is energized.',
-    iecStandard: 'IEC 61131-3 SUB',
-    badge: 'MATH',
-  },
-  {
-    type: 'MUL',
-    category: 'math',
-    name: 'MUL (Multiplication)',
-    symbol: '[ MUL ]',
-    defaultTag: 'Mul_Calc',
-    defaultAddress: 'D0',
-    sourceA: 'D0',
-    sourceB: '2',
-    destination: 'D1',
-    description: 'Computes Dest := SourceA * SourceB when rung is energized.',
-    iecStandard: 'IEC 61131-3 MUL',
-    badge: 'MATH',
-  },
-  {
-    type: 'MOV',
-    category: 'math',
-    name: 'MOV (Move Register)',
-    symbol: '[ MOV ]',
-    defaultTag: 'Data_Transfer',
-    defaultAddress: 'D0',
-    sourceA: '100',
-    destination: 'D0',
-    description: 'Moves/Copies Source value into Destination register Dest when energized.',
-    iecStandard: 'Data Transfer Block',
-    badge: 'DATA',
-  },
-  {
-    type: 'INC',
-    category: 'math',
-    name: 'INC (Increment ++)',
-    symbol: '[ INC ]',
-    defaultTag: 'Step_Counter',
-    defaultAddress: 'D0',
-    destination: 'D0',
-    description: 'Increments Destination register (++Dest) on rising edge.',
-    iecStandard: 'Increment Block',
-    badge: 'MATH',
-  },
-  {
-    type: 'DEC',
-    category: 'math',
-    name: 'DEC (Decrement --)',
-    symbol: '[ DEC ]',
-    defaultTag: 'Step_Counter',
-    defaultAddress: 'D0',
-    destination: 'D0',
-    description: 'Decrements Destination register (--Dest) on rising edge.',
-    iecStandard: 'Decrement Block',
-    badge: 'MATH',
-  },
-];
-
 interface Props {
-  onInsertElement: (elem: PLCLadderElement) => void;
+  onInsertElement: (element: PLCLadderElement) => void;
   onAddParallelBranch: () => void;
+  runMode?: PLCRunMode;
+  onToggleRunMode?: () => void;
+  onSingleStep?: () => void;
+  onReset?: () => void;
+  onSelectPreset?: (presetId: string) => void;
 }
+
+type PaletteTab = 'ladder' | 'compare' | 'timers' | 'logic' | 'math' | 'move' | 'presets';
 
 export const PLCComponentPalette: React.FC<Props> = ({
   onInsertElement,
   onAddParallelBranch,
+  runMode = 'RUN',
+  onToggleRunMode,
+  onSingleStep,
+  onReset,
+  onSelectPreset,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [hoveredItem, setHoveredItem] = useState<PaletteItemDefinition | null>(null);
+  const [activeTab, setActiveTab] = useState<PaletteTab>('ladder');
 
-  const categories = [
-    { id: 'all', label: 'All Items', icon: <Layers size={14} /> },
-    { id: 'contact', label: 'Contacts', icon: <ToggleLeft size={14} /> },
-    { id: 'coil', label: 'Coils & Out', icon: <Zap size={14} /> },
-    { id: 'timer', label: 'Timers', icon: <Clock size={14} /> },
-    { id: 'counter', label: 'Counters', icon: <Hash size={14} /> },
-    { id: 'comparator', label: 'Comparators', icon: <Scale size={14} /> },
-    { id: 'math', label: 'Math / Move', icon: <Calculator size={14} /> },
-  ];
-
-  const filteredItems = PALETTE_DEFINITIONS.filter((item) => {
-    const matchesCat = selectedCategory === 'all' || item.category === selectedCategory;
-    const matchesSearch =
-      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.symbol.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.type.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCat && matchesSearch;
+  const createItem = (
+    type: PLCElementType,
+    category: PLCElementCategory,
+    tag: string,
+    address: string,
+    label: string,
+    extra?: Partial<PLCLadderElement>
+  ): PLCLadderElement => ({
+    id: `elem_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+    type,
+    category,
+    tag,
+    address,
+    label,
+    isEnergized: false,
+    ...extra,
   });
 
-  const handleItemClick = (def: PaletteItemDefinition) => {
-    const newElem: PLCLadderElement = {
-      id: `elem_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
-      type: def.type,
-      category: def.category,
-      tag: def.defaultTag,
-      address: def.defaultAddress,
-      label: def.name,
-      presetTimeMs: def.presetTimeMs,
-      presetCount: def.presetCount,
-      sourceA: def.sourceA,
-      sourceB: def.sourceB,
-      destination: def.destination,
-      isEnergized: false,
-    };
-    onInsertElement(newElem);
-  };
-
   return (
-    <div style={{
-      width: '320px',
-      height: '100%',
-      background: 'rgba(15, 23, 42, 0.98)',
-      borderRight: '1px solid rgba(255, 255, 255, 0.1)',
-      display: 'flex',
-      flexDirection: 'column',
-      flexShrink: 0,
-      userSelect: 'none',
-      fontFamily: 'Inter, system-ui, sans-serif',
-    }}>
-      {/* Header */}
-      <div style={{
-        padding: '14px 16px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-        background: 'rgba(30, 41, 59, 0.5)',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div style={{
-              width: '24px', height: '24px', borderRadius: '6px',
-              background: 'linear-gradient(135deg, #0284c7, #38bdf8)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}>
-              <Zap size={14} color="#fff" />
-            </div>
-            <span style={{ fontSize: '0.88rem', fontWeight: 800, color: '#f8fafc' }}>
-              IEC Component Palette
-            </span>
-          </div>
-          <span style={{
-            fontSize: '0.62rem',
-            padding: '2px 6px',
-            background: 'rgba(56, 189, 248, 0.15)',
-            border: '1px solid rgba(56, 189, 248, 0.3)',
-            borderRadius: '4px',
-            color: '#38bdf8',
-            fontWeight: 700,
-          }}>
-            IEC 61131-3
-          </span>
-        </div>
-
-        {/* Search Bar */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '6px 10px',
-          background: 'rgba(15, 23, 42, 0.8)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
-          borderRadius: '8px',
-        }}>
-          <Search size={14} color="#64748b" />
-          <input
-            type="text"
-            placeholder="Search contacts, timers, coils..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              outline: 'none',
-              color: '#f1f5f9',
-              fontSize: '0.78rem',
-              width: '100%',
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Category Pills */}
-      <div style={{
+    <div
+      style={{
+        width: '210px',
+        background: '#f8fafc',
+        borderLeft: '1.5px solid #cbd5e1',
         display: 'flex',
-        gap: '4px',
-        padding: '8px 12px',
-        overflowX: 'auto',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-        background: 'rgba(15, 23, 42, 0.6)',
-      }}>
-        {categories.map((cat) => {
-          const isActive = selectedCategory === cat.id;
-          return (
-            <button
-              key={cat.id}
-              onClick={() => setSelectedCategory(cat.id)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-                padding: '4px 8px',
-                borderRadius: '6px',
-                border: 'none',
-                background: isActive ? 'linear-gradient(135deg, #0284c7, #0369a1)' : 'rgba(255,255,255,0.05)',
-                color: isActive ? '#fff' : '#94a3b8',
-                fontSize: '0.72rem',
-                fontWeight: isActive ? 700 : 500,
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              {cat.icon}
-              {cat.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Special Action: Parallel Branch Creator */}
-      <div style={{ padding: '8px 12px' }}>
+        flexDirection: 'column',
+        userSelect: 'none',
+        boxShadow: '-4px 0 16px rgba(0,0,0,0.06)',
+        height: '100%',
+        overflow: 'hidden',
+      }}
+    >
+      {/* 1. BIG PROMINENT PLAY / PAUSE BUTTON */}
+      <div style={{ padding: '10px 10px 8px 10px', background: '#f1f5f9', borderBottom: '1.5px solid #e2e8f0' }}>
         <button
-          onClick={onAddParallelBranch}
+          onClick={onToggleRunMode}
+          title={runMode === 'RUN' ? 'Pause Simulation (Halt Scan)' : 'Run Continuous Simulation'}
           style={{
             width: '100%',
+            height: '46px',
+            background: runMode === 'RUN'
+              ? 'linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 100%)'
+              : 'linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%)',
+            border: `2px solid ${runMode === 'RUN' ? '#10b981' : '#0284c7'}`,
+            borderRadius: '10px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '8px',
-            padding: '8px 12px',
-            borderRadius: '8px',
-            border: '1px dashed rgba(56, 189, 248, 0.4)',
-            background: 'rgba(56, 189, 248, 0.08)',
-            color: '#38bdf8',
-            fontSize: '0.78rem',
-            fontWeight: 700,
+            gap: '10px',
+            color: '#0f172a',
+            fontSize: '1.05rem',
+            fontWeight: 900,
+            letterSpacing: '1px',
             cursor: 'pointer',
-            transition: 'all 0.2s ease',
+            boxShadow: '0 4px 12px rgba(2, 132, 199, 0.2)',
+            transition: 'all 0.15s ease',
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(56, 189, 248, 0.15)')}
-          onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(56, 189, 248, 0.08)')}
         >
-          <GitBranch size={15} />
-          + Add Parallel (OR) Branch
+          {runMode === 'RUN' ? (
+            <>
+              <Pause size={20} fill="#0f172a" />
+              RUNNING
+            </>
+          ) : (
+            <>
+              <Play size={20} fill="#0284c7" color="#0284c7" />
+              PLAY
+            </>
+          )}
         </button>
+
+        {/* Step & Reset Row */}
+        <div style={{ display: 'flex', gap: '6px', marginTop: '6px' }}>
+          <button
+            onClick={onSingleStep}
+            title="Single Scan Step (1 Cycle)"
+            style={{
+              flex: 1,
+              padding: '4px 6px',
+              background: '#ffffff',
+              border: '1px solid #cbd5e1',
+              borderRadius: '6px',
+              fontSize: '0.68rem',
+              fontWeight: 800,
+              color: '#334155',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            <StepForward size={12} color="#0284c7" />
+            STEP
+          </button>
+
+          <button
+            onClick={onReset}
+            title="Reset All Registers to Initial State"
+            style={{
+              flex: 1,
+              padding: '4px 6px',
+              background: '#ffffff',
+              border: '1px solid #cbd5e1',
+              borderRadius: '6px',
+              fontSize: '0.68rem',
+              fontWeight: 800,
+              color: '#dc2626',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '4px',
+              cursor: 'pointer',
+            }}
+          >
+            <RotateCcw size={12} />
+            RESET
+          </button>
+        </div>
       </div>
 
-      {/* Elements List */}
-      <div style={{
-        flex: 1,
-        overflowY: 'auto',
-        padding: '6px 12px 12px 12px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '6px',
-      }}>
-        {filteredItems.map((item) => {
-          let categoryColor = '#38bdf8';
-          if (item.category === 'coil') categoryColor = '#eab308';
-          if (item.category === 'timer') categoryColor = '#ec4899';
-          if (item.category === 'counter') categoryColor = '#a855f7';
-          if (item.category === 'comparator') categoryColor = '#10b981';
-          if (item.category === 'math') categoryColor = '#f97316';
+      {/* 2. BODY: SUB-PALETTE ON LEFT + VERTICAL CATEGORY ICONS ON RIGHT */}
+      <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+        {/* SUB-PALETTE ITEM LIST */}
+        <div
+          style={{
+            flex: 1,
+            padding: '8px 6px',
+            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '6px',
+            background: '#f8fafc',
+          }}
+        >
+          {/* TAB 1: LADDER BASIC SYMBOLS */}
+          {activeTab === 'ladder' && (
+            <>
+              <div style={{ fontSize: '0.65rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', padding: '2px 4px' }}>
+                Contacts & Coils
+              </div>
 
-          return (
-            <div
-              key={item.type}
-              onClick={() => handleItemClick(item)}
-              onMouseEnter={(e: React.MouseEvent<HTMLDivElement>) => {
-                setHoveredItem(item);
-                e.currentTarget.style.background = 'rgba(51, 65, 85, 0.7)';
-                e.currentTarget.style.borderColor = categoryColor;
-                e.currentTarget.style.transform = 'translateX(2px)';
-              }}
-              onMouseLeave={(e: React.MouseEvent<HTMLDivElement>) => {
-                setHoveredItem(null);
-                e.currentTarget.style.background = 'rgba(30, 41, 59, 0.45)';
-                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.06)';
-                e.currentTarget.style.transform = 'none';
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '8px 10px',
-                borderRadius: '8px',
-                background: 'rgba(30, 41, 59, 0.45)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                {/* Schematic Symbol Preview */}
-                <div style={{
-                  width: '60px',
-                  height: '28px',
-                  background: 'rgba(15, 23, 42, 0.9)',
-                  border: `1px solid ${categoryColor}40`,
-                  borderRadius: '5px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontFamily: 'Consolas, monospace',
-                  fontSize: '0.74rem',
-                  fontWeight: 800,
-                  color: categoryColor,
-                  letterSpacing: '0.5px',
-                }}>
-                  {item.symbol}
-                </div>
+              {/* NO Contact */}
+              <button
+                onClick={() => onInsertElement(createItem('NO', 'contact', 'I:0/0', 'I:0/0', 'NO Contact'))}
+                title="Normally Open Contact —[ ]—"
+                style={itemButtonStyle}
+              >
+                <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0284c7', fontFamily: 'Consolas, monospace' }}>
+                  —[ ]—
+                </span>
+                <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#334155' }}>NO Contact</span>
+              </button>
 
-                <div>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#f1f5f9' }}>
+              {/* NC Contact */}
+              <button
+                onClick={() => onInsertElement(createItem('NC', 'contact', 'I:0/1', 'I:0/1', 'NC Contact'))}
+                title="Normally Closed Contact —[/]—"
+                style={itemButtonStyle}
+              >
+                <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0284c7', fontFamily: 'Consolas, monospace' }}>
+                  —[/]—
+                </span>
+                <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#334155' }}>NC Contact</span>
+              </button>
+
+              {/* Parallel Branch */}
+              <button
+                onClick={onAddParallelBranch}
+                title="Add Parallel OR Branch"
+                style={{
+                  ...itemButtonStyle,
+                  background: '#f0fdf4',
+                  borderColor: '#86efac',
+                }}
+              >
+                <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#16a34a', fontFamily: 'Consolas, monospace' }}>
+                  —[—]—
+                </span>
+                <span style={{ fontSize: '0.65rem', fontWeight: 800, color: '#15803d' }}>+ Branch (OR)</span>
+              </button>
+
+              {/* Output Coil */}
+              <button
+                onClick={() => onInsertElement(createItem('COIL', 'coil', 'O:0/0', 'O:0/0', 'Output Coil'))}
+                title="Output Energize Coil —( )—"
+                style={itemButtonStyle}
+              >
+                <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0284c7', fontFamily: 'Consolas, monospace' }}>
+                  —( )—
+                </span>
+                <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#334155' }}>Output Coil</span>
+              </button>
+
+              {/* Inverted Coil */}
+              <button
+                onClick={() => onInsertElement(createItem('NEGATED_COIL', 'coil', 'O:0/1', 'O:0/1', 'Inverted Coil'))}
+                title="Negated Coil —(/)—"
+                style={itemButtonStyle}
+              >
+                <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0284c7', fontFamily: 'Consolas, monospace' }}>
+                  —(/)—
+                </span>
+                <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#334155' }}>Inverted Coil</span>
+              </button>
+
+              {/* Set/Latch Coil */}
+              <button
+                onClick={() => onInsertElement(createItem('SET_COIL', 'coil', 'B:0/0', 'B:0/0', 'Set / Latch'))}
+                title="Latch / Set Coil —(S)—"
+                style={itemButtonStyle}
+              >
+                <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0284c7', fontFamily: 'Consolas, monospace' }}>
+                  —(S)—
+                </span>
+                <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#334155' }}>Latch Coil</span>
+              </button>
+
+              {/* Reset/Unlatch Coil */}
+              <button
+                onClick={() => onInsertElement(createItem('RESET_COIL', 'coil', 'B:0/0', 'B:0/0', 'Reset / Unlatch'))}
+                title="Unlatch / Reset Coil —(R)—"
+                style={itemButtonStyle}
+              >
+                <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0284c7', fontFamily: 'Consolas, monospace' }}>
+                  —(R)—
+                </span>
+                <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#334155' }}>Unlatch Coil</span>
+              </button>
+            </>
+          )}
+
+          {/* TAB 2: COMPARE INSTRUCTIONS */}
+          {activeTab === 'compare' && (
+            <>
+              <div style={{ fontSize: '0.65rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', padding: '2px 4px' }}>
+                Compare Blocks
+              </div>
+              {[
+                { type: 'EQU', name: 'EQU', desc: 'Equal (A == B)' },
+                { type: 'NEQ', name: 'NEQ', desc: 'Not Equal (A != B)' },
+                { type: 'GT', name: 'GRT', desc: 'Greater Than (A > B)' },
+                { type: 'LT', name: 'LES', desc: 'Less Than (A < B)' },
+                { type: 'GEQ', name: 'GEQ', desc: 'Greater or Equal' },
+                { type: 'LEQ', name: 'LEQ', desc: 'Less or Equal' },
+              ].map((item) => (
+                <button
+                  key={item.type}
+                  onClick={() => onInsertElement(createItem(item.type as any, 'comparator', item.name, 'D0', item.desc, { sourceA: 'D0', sourceB: '10' }))}
+                  style={itemButtonStyle}
+                >
+                  <span style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0284c7', fontFamily: 'Consolas, monospace' }}>
                     {item.name}
-                  </div>
-                  <div style={{ fontSize: '0.64rem', color: '#64748b' }}>
-                    {item.iecStandard}
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                {item.badge && (
-                  <span style={{
-                    fontSize: '0.58rem',
-                    fontWeight: 800,
-                    padding: '2px 5px',
-                    borderRadius: '4px',
-                    background: `${categoryColor}20`,
-                    color: categoryColor,
-                    border: `1px solid ${categoryColor}40`,
-                  }}>
-                    {item.badge}
                   </span>
-                )}
-                <div style={{
-                  width: '20px',
-                  height: '20px',
-                  borderRadius: '50%',
-                  background: 'rgba(255,255,255,0.06)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#94a3b8',
-                }}>
-                  <ArrowRight size={11} />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+                  <span style={{ fontSize: '0.62rem', color: '#64748b' }}>{item.desc}</span>
+                </button>
+              ))}
+            </>
+          )}
 
-      {/* Info & Tooltip Footer Drawer */}
-      <div style={{
-        padding: '12px 14px',
-        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-        background: 'rgba(15, 23, 42, 0.95)',
-        minHeight: '80px',
-      }}>
-        {hoveredItem ? (
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-              <Info size={13} color="#38bdf8" />
-              <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#f1f5f9' }}>
-                {hoveredItem.name} ({hoveredItem.symbol})
-              </span>
-            </div>
-            <div style={{ fontSize: '0.68rem', color: '#94a3b8', lineHeight: 1.35 }}>
-              {hoveredItem.description}
-            </div>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#64748b', fontSize: '0.72rem' }}>
-            <Info size={15} />
-            <span>Click any element to add it to the selected rung, or drag to reorder.</span>
-          </div>
-        )}
+          {/* TAB 3: TIMERS & COUNTERS */}
+          {activeTab === 'timers' && (
+            <>
+              <div style={{ fontSize: '0.65rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', padding: '2px 4px' }}>
+                Timers & Counters
+              </div>
+              <button
+                onClick={() => onInsertElement(createItem('TON', 'timer', 'Timer On-Delay', 'T0', 'TON', { presetTimeMs: 3000, timeBase: 0.1 }))}
+                style={itemButtonStyle}
+              >
+                <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#ec4899', fontFamily: 'Consolas, monospace' }}>
+                  TON
+                </span>
+                <span style={{ fontSize: '0.65rem', color: '#334155' }}>On-Delay Timer</span>
+              </button>
+
+              <button
+                onClick={() => onInsertElement(createItem('TOF', 'timer', 'Timer Off-Delay', 'T1', 'TOF', { presetTimeMs: 3000, timeBase: 0.1 }))}
+                style={itemButtonStyle}
+              >
+                <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#ec4899', fontFamily: 'Consolas, monospace' }}>
+                  TOF
+                </span>
+                <span style={{ fontSize: '0.65rem', color: '#334155' }}>Off-Delay Timer</span>
+              </button>
+
+              <button
+                onClick={() => onInsertElement(createItem('CTU', 'counter', 'Count Up', 'C0', 'CTU', { presetCount: 5 }))}
+                style={itemButtonStyle}
+              >
+                <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#a855f7', fontFamily: 'Consolas, monospace' }}>
+                  CTU
+                </span>
+                <span style={{ fontSize: '0.65rem', color: '#334155' }}>Count Up Counter</span>
+              </button>
+
+              <button
+                onClick={() => onInsertElement(createItem('CTD', 'counter', 'Count Down', 'C1', 'CTD', { presetCount: 5 }))}
+                style={itemButtonStyle}
+              >
+                <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#a855f7', fontFamily: 'Consolas, monospace' }}>
+                  CTD
+                </span>
+                <span style={{ fontSize: '0.65rem', color: '#334155' }}>Count Down</span>
+              </button>
+
+              <button
+                onClick={() => onInsertElement(createItem('CTR_RESET', 'coil', 'Counter Reset', 'C0', 'RES'))}
+                style={itemButtonStyle}
+              >
+                <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#a855f7', fontFamily: 'Consolas, monospace' }}>
+                  RES
+                </span>
+                <span style={{ fontSize: '0.65rem', color: '#334155' }}>Reset Counter</span>
+              </button>
+            </>
+          )}
+
+          {/* TAB 4: LOGIC GATES */}
+          {activeTab === 'logic' && (
+            <>
+              <div style={{ fontSize: '0.65rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', padding: '2px 4px' }}>
+                Bit Logic
+              </div>
+              {[
+                { type: 'RISING_EDGE', name: 'OSR', desc: 'One-Shot Rising [P]' },
+                { type: 'FALLING_EDGE', name: 'OSF', desc: 'One-Shot Falling [N]' },
+                { type: 'TOGGLE_COIL', name: 'TOG', desc: 'Toggle Flip-Flop' },
+              ].map((item) => (
+                <button
+                  key={item.name}
+                  onClick={() => onInsertElement(createItem(item.type as any, 'contact', item.name, 'X0', item.desc))}
+                  style={itemButtonStyle}
+                >
+                  <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0284c7', fontFamily: 'Consolas, monospace' }}>
+                    {item.name}
+                  </span>
+                  <span style={{ fontSize: '0.62rem', color: '#64748b' }}>{item.desc}</span>
+                </button>
+              ))}
+            </>
+          )}
+
+          {/* TAB 5: MATH */}
+          {activeTab === 'math' && (
+            <>
+              <div style={{ fontSize: '0.65rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', padding: '2px 4px' }}>
+                Math Functions
+              </div>
+              {[
+                { type: 'ADD', name: 'ADD', desc: 'Add (A + B)' },
+                { type: 'SUB', name: 'SUB', desc: 'Subtract (A - B)' },
+                { type: 'MUL', name: 'MUL', desc: 'Multiply (A * B)' },
+                { type: 'DIV', name: 'DIV', desc: 'Divide (A / B)' },
+                { type: 'INC', name: 'INC', desc: 'Increment (++Dest)' },
+                { type: 'DEC', name: 'DEC', desc: 'Decrement (--Dest)' },
+              ].map((item) => (
+                <button
+                  key={item.type}
+                  onClick={() => onInsertElement(createItem(item.type as any, 'math', item.name, 'D0', item.desc, { sourceA: 'D0', sourceB: '1', destination: 'D0' }))}
+                  style={itemButtonStyle}
+                >
+                  <span style={{ fontSize: '0.85rem', fontWeight: 900, color: '#0284c7', fontFamily: 'Consolas, monospace' }}>
+                    {item.name}
+                  </span>
+                  <span style={{ fontSize: '0.62rem', color: '#64748b' }}>{item.desc}</span>
+                </button>
+              ))}
+            </>
+          )}
+
+          {/* TAB 6: MOVE & SEQUENCER (As seen in image: CLR, COP, FLL, MOV, MVM, SCL, SCP, SQC) */}
+          {activeTab === 'move' && (
+            <>
+              <div style={{ fontSize: '0.65rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', padding: '2px 4px' }}>
+                Move & Sequencers
+              </div>
+              {[
+                { name: 'CLR', label: 'clear', isLocked: true },
+                { name: 'COP', label: 'copy', isLocked: true },
+                { name: 'FLL', label: 'fill', isLocked: true },
+                { name: 'MOV', label: 'move', isLocked: false },
+                { name: 'MVM', label: 'masked move', isLocked: true },
+                { name: 'SCL', label: 'scale data', isLocked: true },
+                { name: 'SCP', label: 'scale with param', isLocked: true },
+                { name: 'SQC', label: 'sequencer cmp', isLocked: true },
+              ].map((item) => (
+                <button
+                  key={item.name}
+                  onClick={() => {
+                    onInsertElement(createItem('MOV', 'math', item.name, 'D0', item.label, { sourceA: '0', destination: 'D0' }));
+                  }}
+                  style={{
+                    ...itemButtonStyle,
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 900, color: '#0f172a', fontFamily: 'Consolas, monospace' }}>
+                      {item.name}
+                    </span>
+                    <span style={{ fontSize: '0.58rem', color: '#64748b' }}>{item.label}</span>
+                  </div>
+                  {item.isLocked && <Lock size={12} color="#0284c7" />}
+                </button>
+              ))}
+            </>
+          )}
+
+          {/* TAB 7: PRESETS / STAR */}
+          {activeTab === 'presets' && (
+            <>
+              <div style={{ fontSize: '0.65rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', padding: '2px 4px' }}>
+                Sample Circuits
+              </div>
+              {[
+                { id: 'allen_bradley_sequence', name: 'RSLogix Sequencer (Demo)', badge: 'Image Demo' },
+                { id: 'dol_motor_starter', name: 'DOL Motor Starter', badge: 'Standard' },
+                { id: 'conveyor_counter_batch', name: 'Conveyor Sorter Batch', badge: 'Counter' },
+                { id: 'tank_level_control', name: 'Tank Level Pump', badge: 'Process' },
+                { id: 'traffic_light_sequencer', name: 'Traffic Lights', badge: 'Timers' },
+              ].map((preset) => (
+                <button
+                  key={preset.id}
+                  onClick={() => onSelectPreset && onSelectPreset(preset.id)}
+                  style={{
+                    ...itemButtonStyle,
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                    gap: '2px',
+                  }}
+                >
+                  <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0284c7' }}>
+                    {preset.name}
+                  </span>
+                  <span style={{ fontSize: '0.58rem', color: '#64748b' }}>{preset.badge}</span>
+                </button>
+              ))}
+            </>
+          )}
+        </div>
+
+        {/* 3. VERTICAL CATEGORY SELECTOR ICON STRIP (Right edge matching the image) */}
+        <div
+          style={{
+            width: '46px',
+            background: '#ffffff',
+            borderLeft: '1px solid #e2e8f0',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            padding: '6px 0',
+            gap: '4px',
+          }}
+        >
+          {/* Ladder Symbols */}
+          <button
+            onClick={() => setActiveTab('ladder')}
+            title="Contacts & Coils"
+            style={getTabButtonStyle(activeTab === 'ladder')}
+          >
+            <span style={{ fontSize: '0.62rem', fontWeight: 900, fontFamily: 'Consolas, monospace', lineHeight: 1 }}>
+              [ ]<br />( )
+            </span>
+          </button>
+
+          {/* Compare */}
+          <button
+            onClick={() => setActiveTab('compare')}
+            title="Compare Instructions"
+            style={getTabButtonStyle(activeTab === 'compare')}
+          >
+            <Scale size={18} color="#0284c7" />
+          </button>
+
+          {/* Timers */}
+          <button
+            onClick={() => setActiveTab('timers')}
+            title="Timers & Counters"
+            style={getTabButtonStyle(activeTab === 'timers')}
+          >
+            <Clock size={18} color="#ec4899" />
+          </button>
+
+          {/* Logic Gates */}
+          <button
+            onClick={() => setActiveTab('logic')}
+            title="Bit Logic Instructions"
+            style={getTabButtonStyle(activeTab === 'logic')}
+          >
+            <Binary size={18} color="#0284c7" />
+          </button>
+
+          {/* Math */}
+          <button
+            onClick={() => setActiveTab('math')}
+            title="Math Functions (+ - * /)"
+            style={getTabButtonStyle(activeTab === 'math')}
+          >
+            <Calculator size={18} color="#0284c7" />
+          </button>
+
+          {/* Move / Sequencer */}
+          <button
+            onClick={() => setActiveTab('move')}
+            title="Move & Sequencer Instructions"
+            style={getTabButtonStyle(activeTab === 'move')}
+          >
+            <Repeat size={18} color="#0284c7" />
+          </button>
+
+          <div style={{ flex: 1 }} />
+
+          {/* Star Presets / Challenges */}
+          <button
+            onClick={() => setActiveTab('presets')}
+            title="Preloaded Industrial Circuits & Challenges"
+            style={{
+              ...getTabButtonStyle(activeTab === 'presets'),
+              background: activeTab === 'presets' ? '#fef3c7' : '#ffffff',
+              borderColor: '#f59e0b',
+            }}
+          >
+            <Star size={20} color="#f59e0b" fill="#f59e0b" />
+          </button>
+        </div>
       </div>
     </div>
   );
 };
+
+const itemButtonStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '6px 10px',
+  background: '#ffffff',
+  border: '1px solid #e2e8f0',
+  borderRadius: '8px',
+  cursor: 'pointer',
+  transition: 'all 0.1s ease',
+  boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
+};
+
+const getTabButtonStyle = (isActive: boolean): React.CSSProperties => ({
+  width: '36px',
+  height: '36px',
+  borderRadius: '8px',
+  border: isActive ? '1.5px solid #0284c7' : '1px solid #e2e8f0',
+  background: isActive ? '#e0f2fe' : '#ffffff',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  cursor: 'pointer',
+  transition: 'all 0.15s ease',
+  boxShadow: isActive ? '0 2px 6px rgba(2, 132, 199, 0.2)' : 'none',
+});
