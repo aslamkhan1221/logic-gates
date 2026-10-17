@@ -6,6 +6,8 @@ import {
   calculateMsbteObservationRow,
   calculateMsbtePractical2Row,
   calculateMsbtePractical3Row,
+  calculateMsbtePractical4Row,
+  generateSnubberWaveforms,
   AMPLIFIER_LAB_SPECS,
   type PracticalAmpParams,
   type PracticalAmpMetrics,
@@ -13,6 +15,8 @@ import {
   type MsbteObservationRow,
   type MsbtePractical2Row,
   type MsbtePractical3Row,
+  type MsbtePractical4Row,
+  type SnubberWaveformPoint,
 } from '../engine/AmplifierEngine';
 import {
   Activity,
@@ -29,6 +33,10 @@ import {
   Sparkles,
   Maximize2,
   Minimize2,
+  ShieldAlert,
+  Gauge,
+  Sliders,
+  RotateCcw,
 } from 'lucide-react';
 
 interface AmplifierLabModalProps {
@@ -39,8 +47,8 @@ interface AmplifierLabModalProps {
 
 export const AmplifierLabModal: React.FC<AmplifierLabModalProps> = ({ onClose }) => {
   // Subject & Practical Selection
-  const [selectedSubject, setSelectedSubject] = useState<'analog' | 'power' | 'digital'>('analog');
-  const [selectedPracticalNo, setSelectedPracticalNo] = useState<1 | 2 | 3>(1);
+  const [selectedSubject, setSelectedSubject] = useState<'analog' | 'power' | 'digital'>('power');
+  const [selectedPracticalNo, setSelectedPracticalNo] = useState<1 | 2 | 3 | 4>(4);
   const [activeTab, setActiveTab] = useState<'circuit' | 'waveforms' | 'table' | 'manual' | 'questions'>('circuit');
 
   // Amplifier Lab Parameters
@@ -60,6 +68,17 @@ export const AmplifierLabModal: React.FC<AmplifierLabModalProps> = ({ onClose })
   const [p3Rout, setP3Rout] = useState<number>(100); // Measured output resistance Ro (ohms)
   const [p3DmmActive, setP3DmmActive] = useState<boolean>(false);
   const [p3QuizAnswers, setP3QuizAnswers] = useState<Record<number, boolean>>({});
+
+  // Practical 4 Interactive Workbench Options (SCR RC Snubber Protection Practical)
+  const [p4Vs, setP4Vs] = useState<number>(100); // Variable DC Power Supply Vs (V)
+  const [p4RSnubber, setP4RSnubber] = useState<number>(22); // Snubber Resistor R (Ohms)
+  const [p4CSnubber, setP4CSnubber] = useState<number>(0.47); // Snubber Capacitor C (uF)
+  const [p4RLoad, setP4RLoad] = useState<number>(50); // Load Resistance RL (Ohms)
+  const [p4SwitchClosed, setP4SwitchClosed] = useState<boolean>(true); // Switch S state
+  const [p4ScrTriggered, setP4ScrTriggered] = useState<boolean>(true); // SCR Gate Trigger State
+  const [p4ActiveProbe, setP4ActiveProbe] = useState<'all' | 'Vs' | 'Switch' | 'Resistor' | 'Capacitor' | 'SCR' | 'Load' | 'DischargeLoop'>('all');
+  const [p4DmmActive, setP4DmmActive] = useState<boolean>(true);
+  const [p4QuizAnswers, setP4QuizAnswers] = useState<Record<number, boolean>>({});
 
   // Full Screen State for Laboratory Viewing
   const [isFullScreen, setIsFullScreen] = useState<boolean>(true);
@@ -102,10 +121,23 @@ export const AmplifierLabModal: React.FC<AmplifierLabModalProps> = ({ onClose })
     calculateMsbtePractical3Row(5, 10.0, 1000, 100, 12.0, 2.0),
   ]);
 
+  // MSBTE Practical 4 Observation Table Rows (Table 4.1: Snubber Circuit)
+  const [p4ObsRows, setP4ObsRows] = useState<MsbtePractical4Row[]>([
+    calculateMsbtePractical4Row(1, 25, 22, 0.47, 50, true, true),
+    calculateMsbtePractical4Row(2, 50, 22, 0.47, 50, true, true),
+    calculateMsbtePractical4Row(3, 100, 22, 0.47, 50, true, true),
+    calculateMsbtePractical4Row(4, 150, 22, 0.47, 50, true, true),
+    calculateMsbtePractical4Row(5, 200, 22, 0.47, 50, true, true),
+    calculateMsbtePractical4Row(6, 230, 22, 0.47, 50, true, true),
+  ]);
+
   // Practical Switcher Handler
-  const handleSwitchPractical = (num: 1 | 2 | 3) => {
+  const handleSwitchPractical = (num: 1 | 2 | 3 | 4) => {
     setSelectedPracticalNo(num);
-    if (num === 3) {
+    if (num === 4) {
+      setSelectedSubject('power');
+    } else if (num === 3) {
+      setSelectedSubject('analog');
       setSelectedAmpType('AMP_CLASS_AB');
       setParams({
         type: 'AMP_CLASS_AB',
@@ -118,6 +150,7 @@ export const AmplifierLabModal: React.FC<AmplifierLabModalProps> = ({ onClose })
         beta: 100,
       });
     } else if (num === 2) {
+      setSelectedSubject('analog');
       setSelectedAmpType('AMP_CLASS_B');
       setParams({
         type: 'AMP_CLASS_B',
@@ -130,14 +163,15 @@ export const AmplifierLabModal: React.FC<AmplifierLabModalProps> = ({ onClose })
         beta: 100,
       });
     } else {
+      setSelectedSubject('analog');
       setSelectedAmpType('AMP_CLASS_A');
       setParams({ ...AMPLIFIER_LAB_SPECS['AMP_CLASS_A'].defaultParams });
     }
   };
 
-
   // Sync default params when switching class manually
   const handleSelectAmpClass = (type: NodeType) => {
+
     setSelectedAmpType(type);
     const spec = AMPLIFIER_LAB_SPECS[type];
     if (spec) {
@@ -178,6 +212,14 @@ export const AmplifierLabModal: React.FC<AmplifierLabModalProps> = ({ onClose })
       )
     );
   }, [p3Rin, p3Rout, params.vcc, params.gain]);
+
+  useEffect(() => {
+    setP4ObsRows((prev) =>
+      prev.map((row) =>
+        calculateMsbtePractical4Row(row.srNo, row.vs, p4RSnubber, p4CSnubber, p4RLoad, true, true)
+      )
+    );
+  }, [p4RSnubber, p4CSnubber, p4RLoad]);
 
   const currentSpec = AMPLIFIER_LAB_SPECS[selectedAmpType] || AMPLIFIER_LAB_SPECS['AMP_CLASS_A'];
   const metrics: PracticalAmpMetrics = calculatePracticalMetrics(params);
@@ -228,6 +270,27 @@ export const AmplifierLabModal: React.FC<AmplifierLabModalProps> = ({ onClose })
     p3Rout,
     params.vcc,
     params.gain
+  );
+
+  // Active observation row for Practical 4 (Snubber Protection)
+  const currentP4ObsRow = calculateMsbtePractical4Row(
+    p4ObsRows.length + 1,
+    p4Vs,
+    p4RSnubber,
+    p4CSnubber,
+    p4RLoad,
+    p4SwitchClosed,
+    p4ScrTriggered
+  );
+
+  const p4WavePoints: SnubberWaveformPoint[] = generateSnubberWaveforms(
+    p4Vs,
+    p4RSnubber,
+    p4CSnubber,
+    p4RLoad,
+    p4ScrTriggered && p4SwitchClosed,
+    180,
+    animOffset
   );
 
   // SVG Canvas dimensions
@@ -294,9 +357,84 @@ export const AmplifierLabModal: React.FC<AmplifierLabModalProps> = ({ onClose })
     ]);
   };
 
+  const handleAddP4Observation = () => {
+    setP4ObsRows((prev) => [
+      ...prev,
+      calculateMsbtePractical4Row(
+        prev.length + 1,
+        p4Vs,
+        p4RSnubber,
+        p4CSnubber,
+        p4RLoad,
+        p4SwitchClosed,
+        p4ScrTriggered
+      ),
+    ]);
+  };
 
   // Export Practical Report (.txt)
   const handleExportLabReport = () => {
+    if (selectedPracticalNo === 4) {
+      const reportText = `========================================================================
+MAHARASHTRA STATE BOARD OF TECHNICAL EDUCATION (MSBTE 'K' SCHEME)
+PRACTICAL LABORATORY REPORT: ADVANCED POWER ELECTRONICS (ATE / 313328)
+========================================================================
+Date: ${new Date().toLocaleString()}
+Experiment No. 4: Design and observe the performance of RC Snubber Circuit for SCR protection against high dv/dt and turn-on di/dt stresses
+
+I. PRACTICAL SPECIFICATIONS & CIRCUIT PARAMETERS:
+   - Practical Title: SCR RC Snubber Protection & Turn-On Discharge Loop Analysis
+   - Variable DC Supply Voltage (Vs): ${p4Vs} V
+   - Series Main Power Switch (S): ${p4SwitchClosed ? 'CLOSED (Conducting)' : 'OPEN (Isolated)'}
+   - Snubber Resistor (R): ${p4RSnubber} Ω (Non-inductive power metal oxide)
+   - Snubber Capacitor (C): ${p4CSnubber} µF (High pulse polypropylene metallized film)
+   - Load Resistance (RL): ${p4RLoad} Ω
+   - Thyristor (SCR): T1 (BT151 / TYN612 Standard Phase Control SCR)
+   - SCR Conduction State: ${p4ScrTriggered ? 'TRIGGERED (Forward Conduction - 1.2V Forward Drop)' : 'BLOCKING (Forward Voltage Holdoff)'}
+
+II. OBSERVATION TABLE NO. 4.1 RESULTS:
+${p4ObsRows
+  .map(
+    (r) =>
+      `   [Row ${r.srNo}] Supply Vs: ${r.vs}V | Snubber R: ${r.rSnubber}Ω | Snubber C: ${r.cSnubberUf}µF | Load RL: ${r.rLoad}Ω | Limited dv/dt: ${r.dvDtVoltsPerUs}V/µs | Peak Discharge Current: ${r.iDischargePeakA}A | SCR VAK: ${r.vAk}V | Load VL: ${r.vLoad}V | Load IL: ${r.iLoadA}A | Stored Energy: ${r.energyStoredMilliJoules}mJ`
+  )
+  .join('\n')}
+
+III. RESULT & COMPONENT OUTPUT VALUES SUMMARY:
+   - Variable Power Supply (Vs): ${p4Vs} V (Supply Current = ${currentP4ObsRow.iSupplyA} A, Pin = ${(p4Vs * currentP4ObsRow.iSupplyA).toFixed(2)} W)
+   - Series Switch (S): Drop = ${p4SwitchClosed ? '0.00 V' : `${p4Vs} V`}, Current = ${currentP4ObsRow.iSupplyA} A
+   - Snubber Resistor (R): Peak Discharge Current = ${currentP4ObsRow.iDischargePeakA} A, Peak VR = ${p4Vs} V
+   - Snubber Capacitor (C): Voltage VC = ${currentP4ObsRow.vCapacitor} V, Stored Energy = ${currentP4ObsRow.energyStoredMilliJoules} mJ, Max dv/dt Limit = ${currentP4ObsRow.dvDtVoltsPerUs} V/µs
+   - Thyristor (SCR): Voltage VAK = ${currentP4ObsRow.vAk} V, Anode Current IA = ${(currentP4ObsRow.iLoadA + (p4ScrTriggered ? currentP4ObsRow.iDischargePeakA : 0)).toFixed(2)} A
+   - Load (RL): Voltage Vload = ${currentP4ObsRow.vLoad} V, Current Iload = ${currentP4ObsRow.iLoadA} A, Power Pload = ${currentP4ObsRow.powerLoadWatts} W
+   - Discharge Loop Time Constant: τ = R × C = ${(p4RSnubber * p4CSnubber).toFixed(2)} µs
+
+IV. PRACTICAL RELATED QUESTIONS & ANSWERS (MSBTE CURRICULUM):
+   Q1: Why is an RC Snubber Circuit connected across an SCR?
+   Ans: The RC snubber circuit provides critical dual protection:
+        1. When supply voltage is suddenly applied (switch closes), the uncharged capacitor C acts as a momentary short, absorbing high-frequency voltage spikes and limiting the rate of rise of forward voltage (dv/dt) to prevent false dv/dt triggering.
+        2. When the SCR is triggered ON, capacitor C discharges its stored energy through resistor R into the SCR. The series resistor R limits the peak discharge current (I_discharge = Vs / R) and dampens turn-on di/dt stress, preventing localized junction overheating.
+
+   Q2: What causes false dv/dt turn-on in a Thyristor?
+   Ans: An SCR possesses internal junction capacitance (Cj2) across its reverse-biased J2 junction. A rapid rate of rise of forward voltage (dv/dt) causes a capacitive charging current ic = Cj2 * (dv/dt) to flow through the gate region. If this current exceeds the gate trigger current Igt, the SCR turns ON without any external gate signal (false triggering). The snubber capacitor slows down dv/dt below the critical rating.
+
+   Q3: What is the significance of the "Discharge Current" loop shown in the circuit?
+   Ans: Before turn-on, capacitor C is charged to the supply voltage Vs. When the SCR turns ON, this stored charge discharges in a local closed loop consisting of C -> R -> SCR Anode -> SCR Cathode. Without resistor R, the discharge resistance would be near zero, generating an immense current surge (high di/dt) that would destroy the SCR junction. Resistor R safely limits this discharge current.
+
+========================================================================
+Generated by EJ-SSPI Virtual Electronics Laboratory Simulator (MSBTE K-Scheme)
+========================================================================`;
+
+      const blob = new Blob([reportText], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MSBTE_Practical_4_SCR_Snubber_Circuit_Report_${Date.now()}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      return;
+    }
+
     if (selectedPracticalNo === 3) {
       const reportText = `========================================================================
 MAHARASHTRA STATE BOARD OF TECHNICAL EDUCATION (MSBTE 'K' SCHEME)
@@ -577,7 +715,9 @@ Generated by EJ-SSPI Virtual Electronics Laboratory Simulator
                 )}
               </div>
               <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                {selectedPracticalNo === 3
+                {selectedPracticalNo === 4
+                  ? 'Advanced Power Electronics (313328) • Practical No. 4: SCR RC Snubber Circuit Protection (dv/dt & di/dt Suppression & Discharge Loop)'
+                  : selectedPracticalNo === 3
                   ? 'Analog Electronics (313324) • Practical No. 3: Test the performance of Class AB power amplifier'
                   : selectedPracticalNo === 2
                   ? 'Analog Electronics (313324) • Practical No. 2: Test the performance of Class B Push Pull Amplifier'
@@ -618,74 +758,374 @@ Generated by EJ-SSPI Virtual Electronics Laboratory Simulator
           </div>
         </div>
 
-        {/* 📌 Practical Switcher Bar (Practical 1 vs Practical 2 vs Practical 3) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+        {/* 📌 Practical Switcher Bar (Practical 1 vs Practical 2 vs Practical 3 vs Practical 4) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
           <button
             onClick={() => handleSwitchPractical(1)}
             style={{
               flex: 1,
-              padding: '7px 12px',
+              padding: '7px 10px',
               borderRadius: '10px',
               border: selectedPracticalNo === 1 ? '2px solid #38bdf8' : '1px solid var(--border-color)',
               background: selectedPracticalNo === 1 ? 'rgba(56, 189, 248, 0.18)' : 'var(--bg-card)',
               color: selectedPracticalNo === 1 ? '#38bdf8' : 'var(--text-muted)',
               fontWeight: 700,
-              fontSize: '0.78rem',
+              fontSize: '0.76rem',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '6px',
+              gap: '4px',
             }}
           >
-            <span>📌 Practical No. 1: Class A Power Amp</span>
+            <span>📌 Practical 1: Class A</span>
           </button>
 
           <button
             onClick={() => handleSwitchPractical(2)}
             style={{
               flex: 1,
-              padding: '7px 12px',
+              padding: '7px 10px',
               borderRadius: '10px',
               border: selectedPracticalNo === 2 ? '2px solid #f43f5e' : '1px solid var(--border-color)',
               background: selectedPracticalNo === 2 ? 'rgba(244, 63, 94, 0.18)' : 'var(--bg-card)',
               color: selectedPracticalNo === 2 ? '#f43f5e' : 'var(--text-muted)',
               fontWeight: 700,
-              fontSize: '0.78rem',
+              fontSize: '0.76rem',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '6px',
+              gap: '4px',
             }}
           >
-            <span>📌 Practical No. 2: Class B Push Pull Amp</span>
+            <span>📌 Practical 2: Class B</span>
           </button>
 
           <button
             onClick={() => handleSwitchPractical(3)}
             style={{
               flex: 1,
-              padding: '7px 12px',
+              padding: '7px 10px',
               borderRadius: '10px',
               border: selectedPracticalNo === 3 ? '2px solid #10b981' : '1px solid var(--border-color)',
               background: selectedPracticalNo === 3 ? 'rgba(16, 185, 129, 0.18)' : 'var(--bg-card)',
               color: selectedPracticalNo === 3 ? '#10b981' : 'var(--text-muted)',
               fontWeight: 700,
-              fontSize: '0.78rem',
+              fontSize: '0.76rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '4px',
+            }}
+          >
+            <span>📌 Practical 3: Class AB</span>
+          </button>
+
+          <button
+            onClick={() => handleSwitchPractical(4)}
+            style={{
+              flex: 1.3,
+              padding: '7px 12px',
+              borderRadius: '10px',
+              border: selectedPracticalNo === 4 ? '2px solid #8b5cf6' : '1px solid rgba(139,92,246,0.4)',
+              background: selectedPracticalNo === 4
+                ? 'linear-gradient(135deg, rgba(139,92,246,0.3) 0%, rgba(236,72,153,0.2) 100%)'
+                : 'linear-gradient(135deg, rgba(139,92,246,0.1) 0%, rgba(236,72,153,0.05) 100%)',
+              color: selectedPracticalNo === 4 ? '#c084fc' : '#a78bfa',
+              fontWeight: 800,
+              fontSize: '0.76rem',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '6px',
+              boxShadow: selectedPracticalNo === 4 ? '0 0 16px rgba(139,92,246,0.35)' : 'none',
             }}
           >
-            <span style={{ padding: '2px 6px', background: '#10b981', color: '#fff', borderRadius: '4px', fontSize: '0.62rem', fontWeight: 800 }}>
-              NEW ⭐
+            <span style={{ padding: '2px 6px', background: 'linear-gradient(135deg, #8b5cf6, #ec4899)', color: '#fff', borderRadius: '4px', fontSize: '0.62rem', fontWeight: 900 }}>
+              ATE / PE ⭐
             </span>
-            <span>📌 Practical No. 3: Class AB Power Amp</span>
+            <span>🛡️ Practical 4: SCR Snubber Circuit</span>
           </button>
         </div>
+
+        {/* ⚡ Student Workbench Options Bar for Practical No. 4 (SCR Snubber Circuit) */}
+        {selectedPracticalNo === 4 && (
+          <div
+            style={{
+              background: 'linear-gradient(135deg, rgba(139,92,246,0.14) 0%, rgba(236,72,153,0.08) 100%)',
+              border: '1px solid rgba(139,92,246,0.35)',
+              borderRadius: '10px',
+              padding: '10px 14px',
+              marginBottom: '10px',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ width: '28px', height: '28px', borderRadius: '8px', background: 'linear-gradient(135deg, #8b5cf6, #ec4899)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Zap size={16} color="#fff" />
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#c084fc', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>VARIABLE DC POWER SUPPLY & SNUBBER EXPERIMENTAL CONTROLS</span>
+                    <span style={{ fontSize: '0.65rem', padding: '2px 6px', background: 'rgba(16,185,129,0.2)', color: '#10b981', borderRadius: '4px', border: '1px solid rgba(16,185,129,0.4)' }}>
+                      LIVE DYNAMICS
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '0.68rem', color: '#94a3b8' }}>
+                    Adjust variable supply Vs, switch S, SCR gating, snubber components (R, C), and load RL to observe all component output values.
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick Component Telemetry Inspector Toggle */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  onClick={() => setP4DmmActive(!p4DmmActive)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '5px 10px',
+                    borderRadius: '8px',
+                    border: p4DmmActive ? '1px solid #f59e0b' : '1px solid var(--border-color)',
+                    background: p4DmmActive ? 'rgba(245, 158, 11, 0.2)' : 'var(--bg-panel)',
+                    color: p4DmmActive ? '#f59e0b' : 'var(--text-secondary)',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Gauge size={13} />
+                  <span>{p4DmmActive ? '📟 DMM Probes ACTIVE' : '📟 Show DMM Probes'}</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setP4Vs(100);
+                    setP4RSnubber(22);
+                    setP4CSnubber(0.47);
+                    setP4RLoad(50);
+                    setP4SwitchClosed(true);
+                    setP4ScrTriggered(true);
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    padding: '5px 8px',
+                    borderRadius: '8px',
+                    border: '1px solid var(--border-color)',
+                    background: 'var(--bg-panel)',
+                    color: 'var(--text-muted)',
+                    fontSize: '0.7rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                  title="Reset to MSBTE Standard Lab Defaults"
+                >
+                  <RotateCcw size={12} />
+                  <span>Reset Defaults</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Variable Power Supply & Circuit Parameter Quick Tuning Bar */}
+            <div style={{ marginTop: '10px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
+              {/* 1. Variable DC Power Supply Vs */}
+              <div style={{ background: '#090d16', padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(139,92,246,0.3)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#c084fc' }}>⚡ Variable Supply (Vs):</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <input
+                      type="number"
+                      min={0}
+                      max={300}
+                      value={p4Vs}
+                      onChange={(e) => setP4Vs(Math.max(0, Math.min(300, Number(e.target.value))))}
+                      style={{ width: '55px', background: '#000', border: '1px solid #6366f1', color: '#c084fc', fontWeight: 900, fontSize: '0.8rem', borderRadius: '4px', textAlign: 'center', padding: '1px 3px' }}
+                    />
+                    <span style={{ fontSize: '0.72rem', color: '#c084fc', fontWeight: 800 }}>V</span>
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={300}
+                  step={1}
+                  value={p4Vs}
+                  onChange={(e) => setP4Vs(Number(e.target.value))}
+                  style={{ width: '100%', accentColor: '#8b5cf6', cursor: 'pointer' }}
+                />
+                <div style={{ display: 'flex', gap: '3px', marginTop: '2px' }}>
+                  {[24, 50, 100, 200, 230].map(val => (
+                    <button
+                      key={val}
+                      onClick={() => setP4Vs(val)}
+                      style={{
+                        flex: 1,
+                        padding: '2px 0',
+                        fontSize: '0.62rem',
+                        fontWeight: p4Vs === val ? 800 : 500,
+                        borderRadius: '4px',
+                        border: p4Vs === val ? '1px solid #8b5cf6' : '1px solid rgba(255,255,255,0.08)',
+                        background: p4Vs === val ? '#8b5cf6' : 'transparent',
+                        color: p4Vs === val ? '#fff' : '#94a3b8',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {val}V
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* 2. Series Switch S & SCR Trigger Control */}
+              <div style={{ background: '#090d16', padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(56,189,248,0.3)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#38bdf8' }}>🔘 Switch S & SCR Gate Control:</span>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button
+                    onClick={() => setP4SwitchClosed(!p4SwitchClosed)}
+                    style={{
+                      flex: 1,
+                      padding: '5px 8px',
+                      borderRadius: '6px',
+                      border: p4SwitchClosed ? '1px solid #10b981' : '1px solid #ef4444',
+                      background: p4SwitchClosed ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)',
+                      color: p4SwitchClosed ? '#10b981' : '#ef4444',
+                      fontSize: '0.72rem',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '4px',
+                    }}
+                  >
+                    <span>{p4SwitchClosed ? '⚡ Switch S: CLOSED' : '⏸️ Switch S: OPEN'}</span>
+                  </button>
+
+                  <button
+                    onClick={() => setP4ScrTriggered(!p4ScrTriggered)}
+                    style={{
+                      flex: 1,
+                      padding: '5px 8px',
+                      borderRadius: '6px',
+                      border: p4ScrTriggered ? '1px solid #f59e0b' : '1px solid #64748b',
+                      background: p4ScrTriggered ? 'rgba(245,158,11,0.2)' : 'rgba(100,116,139,0.2)',
+                      color: p4ScrTriggered ? '#f59e0b' : '#94a3b8',
+                      fontSize: '0.72rem',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '4px',
+                    }}
+                  >
+                    <span>{p4ScrTriggered ? '🔥 SCR: ON (1.2V)' : '🔒 SCR: BLOCKING'}</span>
+                  </button>
+                </div>
+                <div style={{ fontSize: '0.64rem', color: '#64748b', textAlign: 'center' }}>
+                  {p4ScrTriggered ? 'SCR conducting • Snubber capacitor discharging in loop' : 'SCR blocking • Snubber capacitor holding charge Vs'}
+                </div>
+              </div>
+
+              {/* 3. Snubber Resistor R */}
+              <div style={{ background: '#090d16', padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(245,158,11,0.3)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#f59e0b' }}>🛡️ Snubber Resistor (R):</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <input
+                      type="number"
+                      min={5}
+                      max={200}
+                      value={p4RSnubber}
+                      onChange={(e) => setP4RSnubber(Math.max(5, Math.min(200, Number(e.target.value))))}
+                      style={{ width: '48px', background: '#000', border: '1px solid #f59e0b', color: '#f59e0b', fontWeight: 900, fontSize: '0.8rem', borderRadius: '4px', textAlign: 'center', padding: '1px 3px' }}
+                    />
+                    <span style={{ fontSize: '0.72rem', color: '#f59e0b', fontWeight: 800 }}>Ω</span>
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  min={5}
+                  max={200}
+                  step={1}
+                  value={p4RSnubber}
+                  onChange={(e) => setP4RSnubber(Number(e.target.value))}
+                  style={{ width: '100%', accentColor: '#f59e0b', cursor: 'pointer' }}
+                />
+                <div style={{ fontSize: '0.64rem', color: '#f59e0b' }}>
+                  Peak Discharge: <strong>{(p4Vs / Math.max(1, p4RSnubber)).toFixed(2)} A</strong> (limits di/dt)
+                </div>
+              </div>
+
+              {/* 4. Snubber Capacitor C */}
+              <div style={{ background: '#090d16', padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(56,189,248,0.3)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#38bdf8' }}>🔋 Snubber Capacitor (C):</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <input
+                      type="number"
+                      min={0.01}
+                      max={5.0}
+                      step={0.01}
+                      value={p4CSnubber}
+                      onChange={(e) => setP4CSnubber(Math.max(0.01, Math.min(5.0, Number(e.target.value))))}
+                      style={{ width: '54px', background: '#000', border: '1px solid #38bdf8', color: '#38bdf8', fontWeight: 900, fontSize: '0.8rem', borderRadius: '4px', textAlign: 'center', padding: '1px 3px' }}
+                    />
+                    <span style={{ fontSize: '0.72rem', color: '#38bdf8', fontWeight: 800 }}>µF</span>
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  min={0.01}
+                  max={5.0}
+                  step={0.01}
+                  value={p4CSnubber}
+                  onChange={(e) => setP4CSnubber(Number(e.target.value))}
+                  style={{ width: '100%', accentColor: '#38bdf8', cursor: 'pointer' }}
+                />
+                <div style={{ fontSize: '0.64rem', color: '#38bdf8' }}>
+                  Max dv/dt: <strong>{currentP4ObsRow.dvDtVoltsPerUs} V/µs</strong> • E = <strong>{currentP4ObsRow.energyStoredMilliJoules} mJ</strong>
+                </div>
+              </div>
+
+              {/* 5. Load Resistance RL */}
+              <div style={{ background: '#090d16', padding: '8px 12px', borderRadius: '8px', border: '1px solid rgba(16,185,129,0.3)', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#10b981' }}>📦 Load Resistance (RL):</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <input
+                      type="number"
+                      min={10}
+                      max={500}
+                      value={p4RLoad}
+                      onChange={(e) => setP4RLoad(Math.max(10, Math.min(500, Number(e.target.value))))}
+                      style={{ width: '50px', background: '#000', border: '1px solid #10b981', color: '#10b981', fontWeight: 900, fontSize: '0.8rem', borderRadius: '4px', textAlign: 'center', padding: '1px 3px' }}
+                    />
+                    <span style={{ fontSize: '0.72rem', color: '#10b981', fontWeight: 800 }}>Ω</span>
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  min={10}
+                  max={500}
+                  step={5}
+                  value={p4RLoad}
+                  onChange={(e) => setP4RLoad(Number(e.target.value))}
+                  style={{ width: '100%', accentColor: '#10b981', cursor: 'pointer' }}
+                />
+                <div style={{ fontSize: '0.64rem', color: '#10b981' }}>
+                  Load Current IL: <strong>{currentP4ObsRow.iLoadA} A</strong> • PL: <strong>{currentP4ObsRow.powerLoadWatts} W</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* ⚡ Student Workbench Options Bar for Practical No. 2 */}
         {selectedPracticalNo === 2 && (
@@ -1911,9 +2351,456 @@ Generated by EJ-SSPI Virtual Electronics Laboratory Simulator
                     </g>
                   );
                 })()}
+
+                {/* ======================= PRACTICAL NO. 4 SCHEMATIC (SCR RC SNUBBER PROTECTION CIRCUIT) ======================= */}
+                {selectedPracticalNo === 4 && (() => {
+                  const isClosed = p4SwitchClosed;
+                  const isScrOn = p4ScrTriggered && isClosed;
+                  const activeColor = '#10b981';
+                  const inactiveColor = '#475569';
+                  const highVoltColor = '#ec4899';
+                  const purpleColor = '#c084fc';
+                  const cyanColor = '#38bdf8';
+
+                  // Animated discharge loop dash offset
+                  const loopDashOffset = isScrOn ? -(animOffset * 1.5) : 0;
+
+                  return (
+                    <g>
+                      {/* Top Status & Mode Banner */}
+                      <g transform="translate(130, 8)">
+                        <rect x="0" y="0" width="460" height="26" fill="rgba(15, 23, 42, 0.92)" stroke={isScrOn ? '#10b981' : isClosed ? '#f59e0b' : '#ef4444'} strokeWidth="1.5" rx="6" />
+                        <circle cx="16" cy="13" r="5" fill={isScrOn ? '#10b981' : isClosed ? '#f59e0b' : '#ef4444'} />
+                        <text x="28" y="17" fill={isScrOn ? '#10b981' : isClosed ? '#f59e0b' : '#ef4444'} fontSize="9.5" fontWeight="900">
+                          {isScrOn
+                            ? `⚡ SCR ON (VAK=1.2V) • SNUBBER DISCHARGING (Ipk=${currentP4ObsRow.iDischargePeakA}A) • LOAD IL=${currentP4ObsRow.iLoadA}A`
+                            : isClosed
+                            ? `🔒 FORWARD BLOCKING • CAP CHARGED TO Vs=${p4Vs}V (dv/dt limited to ${currentP4ObsRow.dvDtVoltsPerUs}V/µs)`
+                            : `⏸️ MAIN SWITCH S OPEN • CIRCUIT DE-ENERGIZED (0V)`}
+                        </text>
+                      </g>
+
+                      {/* 1. VARIABLE DC POWER SUPPLY (Vs) */}
+                      <g
+                        onClick={() => setP4ActiveProbe(p4ActiveProbe === 'Vs' ? 'all' : 'Vs')}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        {/* Vertical voltage arrow line */}
+                        <line x1="68" y1="225" x2="68" y2="85" stroke={cyanColor} strokeWidth="2" />
+                        <polygon points="63,90 68,76 73,90" fill={cyanColor} />
+                        <polygon points="63,220 68,234 73,220" fill={cyanColor} />
+                        
+                        {/* Terminal Nodes */}
+                        <circle cx="95" cy="70" r="5.5" fill="#0f172a" stroke={cyanColor} strokeWidth="2.5" />
+                        <text x="88" y="58" fill="#10b981" fontSize="14" fontWeight="900">+</text>
+                        
+                        <circle cx="95" cy="240" r="5.5" fill="#0f172a" stroke={cyanColor} strokeWidth="2.5" />
+                        <text x="89" y="258" fill="#ef4444" fontSize="16" fontWeight="900">-</text>
+                        
+                        {/* Vs Label and Voltage Tag */}
+                        <text x="36" y="152" fill={cyanColor} fontSize="16" fontWeight="900">Vs</text>
+                        <rect x="24" y="162" width="62" height="20" fill="rgba(56,189,248,0.25)" stroke={cyanColor} strokeWidth="1.5" rx="4" />
+                        <text x="28" y="176" fill="#fff" fontSize="10.5" fontWeight="900">{p4Vs} V</text>
+                        <text x="18" y="196" fill="#94a3b8" fontSize="8" fontWeight="600">Variable DC</text>
+                      </g>
+
+                      {/* Main Power Rail from Vs+ to Switch S */}
+                      <line x1="100" y1="70" x2="165" y2="70" stroke={isClosed ? activeColor : inactiveColor} strokeWidth="2.5" />
+
+                      {/* 2. MAIN POWER SWITCH S */}
+                      <g
+                        onClick={() => {
+                          setP4SwitchClosed(!p4SwitchClosed);
+                          setP4ActiveProbe('Switch');
+                        }}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        <circle cx="165" cy="70" r="4.5" fill="#0f172a" stroke="#fff" strokeWidth="2" />
+                        <circle cx="215" cy="70" r="4.5" fill="#0f172a" stroke="#fff" strokeWidth="2" />
+                        
+                        {/* Switch Blade Arm */}
+                        {isClosed ? (
+                          <line x1="165" y1="70" x2="215" y2="70" stroke="#10b981" strokeWidth="3.5" strokeLinecap="round" />
+                        ) : (
+                          <line x1="165" y1="70" x2="202" y2="45" stroke="#ef4444" strokeWidth="3.5" strokeLinecap="round" />
+                        )}
+                        
+                        <text x="182" y="40" fill="#fff" fontSize="15" fontWeight="900">S</text>
+                        <rect x="156" y="82" width="68" height="17" fill={isClosed ? 'rgba(16,185,129,0.25)' : 'rgba(239,68,68,0.25)'} stroke={isClosed ? '#10b981' : '#ef4444'} strokeWidth="1" rx="3" />
+                        <text x="160" y="94" fill={isClosed ? '#10b981' : '#ef4444'} fontSize="8" fontWeight="900">
+                          {isClosed ? 'CLOSED (ON)' : 'OPEN (OFF)'}
+                        </text>
+                      </g>
+
+                      {/* Wire from Switch to Junction Node J1 */}
+                      <line x1="215" y1="70" x2="280" y2="70" stroke={isClosed ? activeColor : inactiveColor} strokeWidth="2.5" />
+                      <circle cx="280" cy="70" r="5" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.5" />
+
+                      {/* Snubber Branch: Up from J1 to top parallel rail */}
+                      <line x1="280" y1="70" x2="280" y2="25" stroke={isClosed ? purpleColor : inactiveColor} strokeWidth="2.5" />
+                      <line x1="280" y1="25" x2="315" y2="25" stroke={isClosed ? purpleColor : inactiveColor} strokeWidth="2.5" />
+
+                      {/* 3. SNUBBER RESISTOR R */}
+                      <g
+                        onClick={() => setP4ActiveProbe(p4ActiveProbe === 'Resistor' ? 'all' : 'Resistor')}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        {/* Resistor Zigzag Symbol */}
+                        <path
+                          d="M 315 25 L 322 17 L 330 33 L 338 17 L 346 33 L 354 17 L 360 25"
+                          fill="none"
+                          stroke={purpleColor}
+                          strokeWidth="2.5"
+                          strokeLinejoin="round"
+                        />
+                        <text x="332" y="10" fill="#c084fc" fontSize="15" fontWeight="900">R</text>
+                        <text x="320" y="44" fill="#a855f7" fontSize="9" fontWeight="800">{p4RSnubber} Ω</text>
+                      </g>
+
+                      {/* Wire between Resistor R and Capacitor C */}
+                      <line x1="360" y1="25" x2="415" y2="25" stroke={isClosed ? purpleColor : inactiveColor} strokeWidth="2.5" />
+
+                      {/* 4. SNUBBER CAPACITOR C */}
+                      <g
+                        onClick={() => setP4ActiveProbe(p4ActiveProbe === 'Capacitor' ? 'all' : 'Capacitor')}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        {/* Capacitor Parallel Plates */}
+                        <line x1="415" y1="13" x2="415" y2="37" stroke={purpleColor} strokeWidth="3" />
+                        <line x1="423" y1="13" x2="423" y2="37" stroke={purpleColor} strokeWidth="3" />
+                        <line x1="423" y1="25" x2="475" y2="25" stroke={isClosed ? purpleColor : inactiveColor} strokeWidth="2.5" />
+                        
+                        <text x="414" y="9" fill="#c084fc" fontSize="15" fontWeight="900">C</text>
+                        <text x="408" y="46" fill="#a855f7" fontSize="9" fontWeight="800">{p4CSnubber} µF</text>
+                      </g>
+
+                      {/* Snubber Branch: Down to Junction Node J2 */}
+                      <line x1="475" y1="25" x2="475" y2="70" stroke={isClosed ? purpleColor : inactiveColor} strokeWidth="2.5" />
+                      <circle cx="475" cy="70" r="5" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.5" />
+
+                      {/* 5. THYRISTOR / SCR (CENTER RAIL) */}
+                      <g
+                        onClick={() => {
+                          setP4ScrTriggered(!p4ScrTriggered);
+                          setP4ActiveProbe('SCR');
+                        }}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        {/* Main Line from J1 to SCR Anode */}
+                        <line x1="280" y1="70" x2="345" y2="70" stroke={isScrOn ? activeColor : (isClosed ? highVoltColor : inactiveColor)} strokeWidth="2.5" />
+                        
+                        {/* SCR Triangle Body */}
+                        <polygon
+                          points="345,54 345,86 381,70"
+                          fill={isScrOn ? '#064e3b' : '#0f172a'}
+                          stroke={isScrOn ? '#10b981' : '#f59e0b'}
+                          strokeWidth="2.5"
+                          filter={isScrOn ? 'url(#glow-green)' : undefined}
+                        />
+                        {/* SCR Cathode Line Bar */}
+                        <line x1="381" y1="54" x2="381" y2="86" stroke={isScrOn ? '#10b981' : '#f59e0b'} strokeWidth="3" />
+                        
+                        {/* SCR Gate Terminal Wire */}
+                        <line x1="365" y1="77" x2="388" y2="105" stroke={isScrOn ? '#10b981' : '#f59e0b'} strokeWidth="2" />
+                        <circle cx="390" cy="107" r="4" fill="#0f172a" stroke="#f59e0b" strokeWidth="2" />
+                        <text x="398" y="111" fill="#f59e0b" fontSize="10" fontWeight="800">Gate (G)</text>
+                        
+                        {/* Anode & Cathode Labels */}
+                        <text x="325" y="64" fill="#94a3b8" fontSize="9" fontWeight="700">A</text>
+                        <text x="388" y="64" fill="#94a3b8" fontSize="9" fontWeight="700">K</text>
+                        
+                        {/* SCR Status Badge */}
+                        <rect x="335" y="118" width="90" height="18" fill={isScrOn ? 'rgba(16,185,129,0.25)' : 'rgba(245,158,11,0.25)'} stroke={isScrOn ? '#10b981' : '#f59e0b'} strokeWidth="1" rx="4" />
+                        <text x="340" y="130" fill={isScrOn ? '#10b981' : '#f59e0b'} fontSize="8" fontWeight="900">
+                          {isScrOn ? 'SCR ON (1.2V)' : 'SCR BLOCKING'}
+                        </text>
+                      </g>
+
+                      {/* Wire from SCR Cathode to J2 */}
+                      <line x1="381" y1="70" x2="475" y2="70" stroke={isScrOn ? activeColor : inactiveColor} strokeWidth="2.5" />
+
+                      {/* 6. DISCHARGE CURRENT LOOP (EXACT MATCH AS PER CIRCUIT IMAGE) */}
+                      <g
+                        onClick={() => setP4ActiveProbe('DischargeLoop')}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        {/* Curved Elliptical Loop Trajectory Arc */}
+                        <path
+                          d="M 450 44 C 450 58 310 58 295 44 C 285 32 385 32 444 43"
+                          fill="none"
+                          stroke={isScrOn ? '#ec4899' : '#a855f7'}
+                          strokeWidth="2.5"
+                          strokeDasharray={isScrOn ? '6 4' : '4 3'}
+                          strokeDashoffset={loopDashOffset}
+                        />
+                        {/* Looping Arrow Head */}
+                        <polygon
+                          points="440,39 453,44 441,49"
+                          fill={isScrOn ? '#ec4899' : '#a855f7'}
+                        />
+                        {/* Loop Text Annotations */}
+                        <text x="500" y="44" fill="#f43f5e" fontSize="14" fontWeight="900" letterSpacing="0.3px">
+                          Discharge
+                        </text>
+                        <text x="500" y="60" fill="#f43f5e" fontSize="14" fontWeight="900" letterSpacing="0.3px">
+                          Current
+                        </text>
+                        <line x1="495" y1="50" x2="453" y2="45" stroke="#f43f5e" strokeWidth="1.5" />
+                        
+                        {isScrOn && (
+                          <text x="500" y="74" fill="#fbbf24" fontSize="8" fontWeight="800">
+                            Ipk = {(p4Vs / p4RSnubber).toFixed(1)}A (τ={(p4RSnubber * p4CSnubber).toFixed(1)}µs)
+                          </text>
+                        )}
+                      </g>
+
+                      {/* Wire from J2 to Load */}
+                      <line x1="475" y1="70" x2="575" y2="70" stroke={isScrOn ? activeColor : inactiveColor} strokeWidth="2.5" />
+                      <line x1="575" y1="70" x2="575" y2="105" stroke={isScrOn ? activeColor : inactiveColor} strokeWidth="2.5" />
+
+                      {/* 7. LOAD COMPONENT */}
+                      <g
+                        onClick={() => setP4ActiveProbe(p4ActiveProbe === 'Load' ? 'all' : 'Load')}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        {/* Load Box outline */}
+                        <rect
+                          x="560"
+                          y="105"
+                          width="30"
+                          height="85"
+                          fill={isScrOn ? '#1e293b' : '#0f172a'}
+                          stroke="#ec4899"
+                          strokeWidth="2.5"
+                          rx="2"
+                        />
+                        <text x="485" y="145" fill="#fff" fontSize="16" fontWeight="900">Load</text>
+                        <text x="480" y="162" fill="#ec4899" fontSize="10" fontWeight="700">RL ({p4RLoad} Ω)</text>
+                        
+                        {isScrOn && (
+                          <g>
+                            <text x="480" y="176" fill="#10b981" fontSize="9" fontWeight="800">
+                              VL = {currentP4ObsRow.vLoad} V
+                            </text>
+                            <text x="480" y="188" fill="#10b981" fontSize="9" fontWeight="800">
+                              IL = {currentP4ObsRow.iLoadA} A
+                            </text>
+                          </g>
+                        )}
+                      </g>
+
+                      {/* Load to Ground Return Rail */}
+                      <line x1="575" y1="190" x2="575" y2="240" stroke={isScrOn ? activeColor : inactiveColor} strokeWidth="2.5" />
+                      <line x1="575" y1="240" x2="95" y2="240" stroke={isScrOn ? activeColor : inactiveColor} strokeWidth="2.5" />
+
+                      {/* Current Flow Direction Animated Particles */}
+                      {showCurrentFlow && isScrOn && (
+                        <g>
+                          {/* Main Loop current particles */}
+                          <circle cx={95 + ((animOffset * 1.6) % 180)} cy="70" r="3.5" fill="#a7f3d0" />
+                          <circle cx={280 + ((animOffset * 1.6) % 195)} cy="70" r="3.5" fill="#a7f3d0" />
+                          <circle cx="575" cy={105 + ((animOffset * 1.2) % 85)} r="3.5" fill="#a7f3d0" />
+                          <circle cx={575 - ((animOffset * 2.0) % 480)} cy="240" r="3.5" fill="#a7f3d0" />
+                          
+                          {/* Snubber discharge loop particles */}
+                          <circle cx={475 - ((animOffset * 1.5) % 160)} cy="25" r="3" fill="#fbcfe8" />
+                        </g>
+                      )}
+
+                      {/* DMM Probes Active Markers */}
+                      {p4DmmActive && (
+                        <g>
+                          <rect x="235" y="168" width="175" height="28" fill="rgba(15,23,42,0.95)" stroke="#f59e0b" strokeWidth="1.5" rx="5" />
+                          <text x="242" y="181" fill="#f59e0b" fontSize="8.5" fontWeight="900">
+                            📟 DMM VAK: {currentP4ObsRow.vAk} V ({isScrOn ? 'ON' : 'BLOCKING'})
+                          </text>
+                          <text x="242" y="192" fill="#38bdf8" fontSize="7.5">
+                            Snubber Cap VC: {currentP4ObsRow.vCapacitor} V | Idisch: {currentP4ObsRow.iDischargePeakA} A
+                          </text>
+                        </g>
+                      )}
+                    </g>
+                  );
+                })()}
                 </svg>
               </div>
 
+            {/* REAL-TIME COMPONENT ACTIVITY HUD CARD (PRACTICAL 4 FOCUS - ALL 6 COMPONENTS LIVE) */}
+            {selectedPracticalNo === 4 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {/* Top Live Matrix Header with Key Protection Dynamics */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#c084fc', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>🔬 ALL COMPONENTS LIVE OUTPUT MEASUREMENT MATRIX (MSBTE ATE PRACTICAL 4)</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: '8px', fontSize: '0.68rem', background: 'rgba(15,23,42,0.8)', padding: '3px 8px', borderRadius: '6px', border: '1px solid rgba(192,132,252,0.3)' }}>
+                    <span style={{ color: '#38bdf8' }}>⚡ Peak Supply: <strong>{currentP4ObsRow.vPeak} V</strong></span>
+                    <span style={{ color: '#ec4899' }}>⏱️ Rise Time (tr): <strong>{currentP4ObsRow.riseTimeUs} µs</strong></span>
+                    <span style={{ color: '#fbbf24' }}>📈 (dv/dt)max: <strong>{currentP4ObsRow.dvDtVoltsPerUs} V/µs</strong></span>
+                    <span style={{ color: '#f43f5e' }}>💥 Ipk(dis): <strong>{currentP4ObsRow.iDischargePeakA} A</strong></span>
+                  </div>
+                </div>
+
+                {/* 6 Comprehensive Component Live Output Cards */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '8px' }}>
+                  {/* Card 1: Variable DC Power Supply Vs */}
+                  <div
+                    onClick={() => setP4ActiveProbe('Vs')}
+                    style={{
+                      padding: '8px 10px',
+                      background: p4ActiveProbe === 'Vs' ? 'rgba(56,189,248,0.2)' : '#090d16',
+                      border: p4ActiveProbe === 'Vs' ? '2px solid #38bdf8' : '1px solid rgba(56,189,248,0.3)',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontWeight: 800, color: '#38bdf8', fontSize: '0.72rem' }}>⚡ Supply (Vs)</span>
+                      <span style={{ fontSize: '0.62rem', padding: '1px 5px', borderRadius: '3px', background: p4SwitchClosed ? '#10b981' : '#ef4444', color: '#fff', fontWeight: 900 }}>
+                        {p4SwitchClosed ? 'ACTIVE' : 'OFF'}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#fff', margin: '4px 0 2px 0' }}>
+                      {p4Vs} V <span style={{ fontSize: '0.65rem', color: '#38bdf8', fontWeight: 700 }}>(Peak: {currentP4ObsRow.vPeak}V)</span>
+                    </div>
+                    <div style={{ fontSize: '0.66rem', color: '#94a3b8', lineHeight: 1.3 }}>
+                      Isource: <strong style={{ color: '#38bdf8' }}>{currentP4ObsRow.iSupplyA} A</strong><br />
+                      Pin: <strong style={{ color: '#38bdf8' }}>{(p4Vs * currentP4ObsRow.iSupplyA).toFixed(2)} W</strong>
+                    </div>
+                  </div>
+
+                  {/* Card 2: Main Switch S */}
+                  <div
+                    onClick={() => setP4ActiveProbe('Switch')}
+                    style={{
+                      padding: '8px 10px',
+                      background: p4ActiveProbe === 'Switch' ? 'rgba(16,185,129,0.2)' : '#090d16',
+                      border: p4ActiveProbe === 'Switch' ? '2px solid #10b981' : '1px solid rgba(16,185,129,0.3)',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontWeight: 800, color: '#10b981', fontSize: '0.72rem' }}>🔘 Switch (S)</span>
+                      <span style={{ fontSize: '0.62rem', padding: '1px 5px', borderRadius: '3px', background: p4SwitchClosed ? '#10b981' : '#ef4444', color: '#fff', fontWeight: 900 }}>
+                        {p4SwitchClosed ? 'CLOSED' : 'OPEN'}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '1.05rem', fontWeight: 900, color: p4SwitchClosed ? '#10b981' : '#ef4444', margin: '4px 0 2px 0' }}>
+                      {p4SwitchClosed ? '0.00 V Drop' : `${currentP4ObsRow.vPeak} V (Open)`}
+                    </div>
+                    <div style={{ fontSize: '0.66rem', color: '#94a3b8', lineHeight: 1.3 }}>
+                      Iswitch: <strong style={{ color: '#10b981' }}>{currentP4ObsRow.iSupplyA} A</strong><br />
+                      Status: <strong style={{ color: '#e2e8f0' }}>{p4SwitchClosed ? 'Conducting' : 'Isolated'}</strong>
+                    </div>
+                  </div>
+
+                  {/* Card 3: Snubber Resistor R */}
+                  <div
+                    onClick={() => setP4ActiveProbe('Resistor')}
+                    style={{
+                      padding: '8px 10px',
+                      background: p4ActiveProbe === 'Resistor' ? 'rgba(245,158,11,0.2)' : '#090d16',
+                      border: p4ActiveProbe === 'Resistor' ? '2px solid #f59e0b' : '1px solid rgba(245,158,11,0.3)',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontWeight: 800, color: '#f59e0b', fontSize: '0.72rem' }}>🛡️ Snubber R</span>
+                      <span style={{ fontSize: '0.62rem', padding: '1px 5px', borderRadius: '3px', background: '#f59e0b', color: '#000', fontWeight: 900 }}>
+                        {p4RSnubber} Ω
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#f59e0b', margin: '4px 0 2px 0' }}>
+                      Ipk = {currentP4ObsRow.iDischargePeakA} A
+                    </div>
+                    <div style={{ fontSize: '0.66rem', color: '#94a3b8', lineHeight: 1.3 }}>
+                      VR Peak: <strong style={{ color: '#f59e0b' }}>{currentP4ObsRow.vPeak} V</strong><br />
+                      di/dt limit: <strong style={{ color: '#f59e0b' }}>{currentP4ObsRow.diDtMaxAmpsPerUs} A/µs</strong>
+                    </div>
+                  </div>
+
+                  {/* Card 4: Snubber Capacitor C */}
+                  <div
+                    onClick={() => setP4ActiveProbe('Capacitor')}
+                    style={{
+                      padding: '8px 10px',
+                      background: p4ActiveProbe === 'Capacitor' ? 'rgba(192,132,252,0.2)' : '#090d16',
+                      border: p4ActiveProbe === 'Capacitor' ? '2px solid #c084fc' : '1px solid rgba(192,132,252,0.3)',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontWeight: 800, color: '#c084fc', fontSize: '0.72rem' }}>🔋 Snubber C</span>
+                      <span style={{ fontSize: '0.62rem', padding: '1px 5px', borderRadius: '3px', background: '#c084fc', color: '#000', fontWeight: 900 }}>
+                        {p4CSnubber} µF
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#c084fc', margin: '4px 0 2px 0' }}>
+                      tr = {currentP4ObsRow.riseTimeUs} µs
+                    </div>
+                    <div style={{ fontSize: '0.66rem', color: '#94a3b8', lineHeight: 1.3 }}>
+                      VC Peak: <strong style={{ color: '#c084fc' }}>{currentP4ObsRow.vPeak} V</strong> | dv/dt: <strong style={{ color: '#c084fc' }}>{currentP4ObsRow.dvDtVoltsPerUs} V/µs</strong><br />
+                      Energy: <strong style={{ color: '#c084fc' }}>{currentP4ObsRow.energyStoredMilliJoules} mJ</strong>
+                    </div>
+                  </div>
+
+                  {/* Card 5: Thyristor / SCR */}
+                  <div
+                    onClick={() => setP4ActiveProbe('SCR')}
+                    style={{
+                      padding: '8px 10px',
+                      background: p4ActiveProbe === 'SCR' ? 'rgba(236,72,153,0.2)' : '#090d16',
+                      border: p4ActiveProbe === 'SCR' ? '2px solid #ec4899' : '1px solid rgba(236,72,153,0.3)',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontWeight: 800, color: '#ec4899', fontSize: '0.72rem' }}>⚡ SCR Thyristor</span>
+                      <span style={{ fontSize: '0.62rem', padding: '1px 5px', borderRadius: '3px', background: p4ScrTriggered && p4SwitchClosed ? '#10b981' : '#f59e0b', color: '#000', fontWeight: 900 }}>
+                        {p4ScrTriggered && p4SwitchClosed ? 'ON (1.2V)' : 'OFF (BLOCK)'}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#ec4899', margin: '4px 0 2px 0' }}>
+                      VAK = {currentP4ObsRow.vAk} V <span style={{ fontSize: '0.65rem', color: '#f59e0b', fontWeight: 700 }}>(Peak: {currentP4ObsRow.vPeak}V)</span>
+                    </div>
+                    <div style={{ fontSize: '0.66rem', color: '#94a3b8', lineHeight: 1.3 }}>
+                      IA Total: <strong style={{ color: '#ec4899' }}>{(currentP4ObsRow.iLoadA + (p4ScrTriggered && p4SwitchClosed ? currentP4ObsRow.iDischargePeakA : 0)).toFixed(2)} A</strong><br />
+                      Gate: <strong style={{ color: '#e2e8f0' }}>{p4ScrTriggered ? 'Triggered (Active)' : '0V Hold (Block)'}</strong>
+                    </div>
+                  </div>
+
+                  {/* Card 6: Load RL */}
+                  <div
+                    onClick={() => setP4ActiveProbe('Load')}
+                    style={{
+                      padding: '8px 10px',
+                      background: p4ActiveProbe === 'Load' ? 'rgba(16,185,129,0.2)' : '#090d16',
+                      border: p4ActiveProbe === 'Load' ? '2px solid #10b981' : '1px solid rgba(16,185,129,0.3)',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontWeight: 800, color: '#10b981', fontSize: '0.72rem' }}>📦 Load (RL)</span>
+                      <span style={{ fontSize: '0.62rem', padding: '1px 5px', borderRadius: '3px', background: '#10b981', color: '#000', fontWeight: 900 }}>
+                        {p4RLoad} Ω
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#10b981', margin: '4px 0 2px 0' }}>
+                      VL = {currentP4ObsRow.vLoad} V <span style={{ fontSize: '0.65rem', color: '#38bdf8', fontWeight: 700 }}>(Peak: {Math.max(0, currentP4ObsRow.vPeak - 1.2).toFixed(1)}V)</span>
+                    </div>
+                    <div style={{ fontSize: '0.66rem', color: '#94a3b8', lineHeight: 1.3 }}>
+                      IL: <strong style={{ color: '#10b981' }}>{currentP4ObsRow.iLoadA} A</strong><br />
+                      PLoad: <strong style={{ color: '#10b981' }}>{currentP4ObsRow.powerLoadWatts} W</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* REAL-TIME COMPONENT ACTIVITY HUD CARD (PRACTICAL 2 FOCUS) */}
             {selectedPracticalNo === 2 && (() => {
@@ -1985,94 +2872,98 @@ Generated by EJ-SSPI Virtual Electronics Laboratory Simulator
               );
             })()}
 
-            {/* Circuit Current Legend & Ammeter Summary HUD */}
-            <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border-color)', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '10px', fontSize: '0.74rem' }}>
-              <div style={{ padding: '6px 10px', background: 'rgba(244, 63, 94, 0.1)', border: '1px solid rgba(244, 63, 94, 0.3)', borderRadius: '6px' }}>
-                <span style={{ color: 'var(--accent-rose)', fontWeight: 700, display: 'block' }}>🔴 Collector Current Ic</span>
-                <strong style={{ fontSize: '0.95rem', color: '#fff' }}>{iCollectorMa} mA</strong>
-                <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', display: 'block' }}>Ic = β × Ib = {iCollectorMa}mA</span>
-              </div>
+            {/* Circuit Current Legend & Ammeter Summary HUD (Practical 1) */}
+            {selectedPracticalNo === 1 && (
+              <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--border-color)', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '10px', fontSize: '0.74rem' }}>
+                <div style={{ padding: '6px 10px', background: 'rgba(244, 63, 94, 0.1)', border: '1px solid rgba(244, 63, 94, 0.3)', borderRadius: '6px' }}>
+                  <span style={{ color: 'var(--accent-rose)', fontWeight: 700, display: 'block' }}>🔴 Collector Current Ic</span>
+                  <strong style={{ fontSize: '0.95rem', color: '#fff' }}>{iCollectorMa} mA</strong>
+                  <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', display: 'block' }}>Ic = β × Ib = {iCollectorMa}mA</span>
+                </div>
 
-              <div style={{ padding: '6px 10px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: '6px' }}>
-                <span style={{ color: 'var(--accent-amber)', fontWeight: 700, display: 'block' }}>🟡 Base Bias Current Ib</span>
-                <strong style={{ fontSize: '0.95rem', color: '#fff' }}>{iBaseUa} µA</strong>
-                <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', display: 'block' }}>Ib = Ic / β</span>
-              </div>
+                <div style={{ padding: '6px 10px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: '6px' }}>
+                  <span style={{ color: 'var(--accent-amber)', fontWeight: 700, display: 'block' }}>🟡 Base Bias Current Ib</span>
+                  <strong style={{ fontSize: '0.95rem', color: '#fff' }}>{iBaseUa} µA</strong>
+                  <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', display: 'block' }}>Ib = Ic / β</span>
+                </div>
 
-              <div style={{ padding: '6px 10px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '6px' }}>
-                <span style={{ color: 'var(--accent-emerald)', fontWeight: 700, display: 'block' }}>🟢 Emitter Current Ie</span>
-                <strong style={{ fontSize: '0.95rem', color: '#fff' }}>{iEmitterMa} mA</strong>
-                <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', display: 'block' }}>Ie = Ic + Ib = (Ve / RE)</span>
-              </div>
+                <div style={{ padding: '6px 10px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '6px' }}>
+                  <span style={{ color: 'var(--accent-emerald)', fontWeight: 700, display: 'block' }}>🟢 Emitter Current Ie</span>
+                  <strong style={{ fontSize: '0.95rem', color: '#fff' }}>{iEmitterMa} mA</strong>
+                  <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', display: 'block' }}>Ie = Ic + Ib = (Ve / RE)</span>
+                </div>
 
-              <div style={{ padding: '6px 10px', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.3)', borderRadius: '6px' }}>
-                <span style={{ color: 'var(--accent-cyan)', fontWeight: 700, display: 'block' }}>⚡ Q-Point Bias (VCEQ)</span>
-                <strong style={{ fontSize: '0.95rem', color: '#fff' }}>{metrics.vCeq} V</strong>
-                <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', display: 'block' }}>Centered at VCC/2 ({((Number(metrics.vCeq) / params.vcc) * 100).toFixed(0)}%)</span>
+                <div style={{ padding: '6px 10px', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.3)', borderRadius: '6px' }}>
+                  <span style={{ color: 'var(--accent-cyan)', fontWeight: 700, display: 'block' }}>⚡ Q-Point Bias (VCEQ)</span>
+                  <strong style={{ fontSize: '0.95rem', color: '#fff' }}>{metrics.vCeq} V</strong>
+                  <span style={{ fontSize: '0.66rem', color: 'var(--text-muted)', display: 'block' }}>Centered at VCC/2 ({((Number(metrics.vCeq) / params.vcc) * 100).toFixed(0)}%)</span>
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* Parameter Adjustment Sliders */}
-            <div style={{ background: 'var(--bg-card)', padding: '14px', borderRadius: '10px', border: '1px solid var(--border-color)', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '12px' }}>
-              <div>
-                <label style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                  VCC Supply: <strong style={{ color: 'var(--accent-cyan)' }}>{params.vcc} V</strong>
-                </label>
-                <input
-                  type="range"
-                  min={5}
-                  max={24}
-                  value={params.vcc}
-                  onChange={(e) => setParams({ ...params, vcc: Number(e.target.value) })}
-                  style={{ width: '100%', accentColor: 'var(--accent-cyan)', cursor: 'pointer' }}
-                />
-              </div>
+            {/* Parameter Adjustment Sliders (Only for Class A Practical 1) */}
+            {selectedPracticalNo === 1 && (
+              <div style={{ background: 'var(--bg-card)', padding: '14px', borderRadius: '10px', border: '1px solid var(--border-color)', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
+                    VCC Supply: <strong style={{ color: 'var(--accent-cyan)' }}>{params.vcc} V</strong>
+                  </label>
+                  <input
+                    type="range"
+                    min={5}
+                    max={24}
+                    value={params.vcc}
+                    onChange={(e) => setParams({ ...params, vcc: Number(e.target.value) })}
+                    style={{ width: '100%', accentColor: 'var(--accent-cyan)', cursor: 'pointer' }}
+                  />
+                </div>
 
-              <div>
-                <label style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                  Input Vi Peak: <strong style={{ color: 'var(--accent-cyan)' }}>{params.vinPeak} V</strong>
-                </label>
-                <input
-                  type="range"
-                  min={0.1}
-                  max={2.0}
-                  step={0.05}
-                  value={params.vinPeak}
-                  onChange={(e) => setParams({ ...params, vinPeak: Number(e.target.value) })}
-                  style={{ width: '100%', accentColor: 'var(--accent-cyan)', cursor: 'pointer' }}
-                />
-              </div>
+                <div>
+                  <label style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
+                    Input Vi Peak: <strong style={{ color: 'var(--accent-cyan)' }}>{params.vinPeak} V</strong>
+                  </label>
+                  <input
+                    type="range"
+                    min={0.1}
+                    max={2.0}
+                    step={0.05}
+                    value={params.vinPeak}
+                    onChange={(e) => setParams({ ...params, vinPeak: Number(e.target.value) })}
+                    style={{ width: '100%', accentColor: 'var(--accent-cyan)', cursor: 'pointer' }}
+                  />
+                </div>
 
-              <div>
-                <label style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                  Load Resistance (RL): <strong style={{ color: 'var(--accent-cyan)' }}>{params.rLoad} Ω</strong>
-                </label>
-                <input
-                  type="range"
-                  min={50}
-                  max={1000}
-                  step={10}
-                  value={params.rLoad}
-                  onChange={(e) => setParams({ ...params, rLoad: Number(e.target.value) })}
-                  style={{ width: '100%', accentColor: 'var(--accent-cyan)', cursor: 'pointer' }}
-                />
-              </div>
+                <div>
+                  <label style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
+                    Load Resistance (RL): <strong style={{ color: 'var(--accent-cyan)' }}>{params.rLoad} Ω</strong>
+                  </label>
+                  <input
+                    type="range"
+                    min={50}
+                    max={1000}
+                    step={10}
+                    value={params.rLoad}
+                    onChange={(e) => setParams({ ...params, rLoad: Number(e.target.value) })}
+                    style={{ width: '100%', accentColor: 'var(--accent-cyan)', cursor: 'pointer' }}
+                  />
+                </div>
 
-              <div>
-                <label style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                  Gain β (hFE): <strong style={{ color: 'var(--accent-cyan)' }}>{params.beta || 100}</strong>
-                </label>
-<input
-                  type="range"
-                  min={30}
-                  max={300}
-                  step={10}
-                  value={params.beta || 100}
-                  onChange={(e) => setParams({ ...params, beta: Number(e.target.value) })}
-                  style={{ width: '100%', accentColor: 'var(--accent-cyan)', cursor: 'pointer' }}
-                />
+                <div>
+                  <label style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
+                    Gain β (hFE): <strong style={{ color: 'var(--accent-cyan)' }}>{params.beta || 100}</strong>
+                  </label>
+                  <input
+                    type="range"
+                    min={30}
+                    max={300}
+                    step={10}
+                    value={params.beta || 100}
+                    onChange={(e) => setParams({ ...params, beta: Number(e.target.value) })}
+                    style={{ width: '100%', accentColor: 'var(--accent-cyan)', cursor: 'pointer' }}
+                  />
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
 
@@ -2081,394 +2972,563 @@ Generated by EJ-SSPI Virtual Electronics Laboratory Simulator
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1, overflowY: 'auto' }}>
 
             {/* Live status badge */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: '8px', fontSize: '0.74rem', color: '#4ade80', fontWeight: 700 }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#4ade80', display: 'inline-block', boxShadow: '0 0 6px #4ade80', animation: 'pulse 1.5s infinite' }} />
-              ⚡ LIVE DSO — All waveform panels update instantly from circuit sliders (Vcc={params.vcc}V, Vi={params.vinPeak}V, RL={params.rLoad}Ω, β={params.beta||100})
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', padding: '6px 12px', background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: '8px', fontSize: '0.74rem', color: '#4ade80', fontWeight: 700 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#4ade80', display: 'inline-block', boxShadow: '0 0 6px #4ade80', animation: 'pulse 1.5s infinite' }} />
+                {selectedPracticalNo === 4
+                  ? `⚡ LIVE 4-CHANNEL DSO — SCR RC Snubber Transient Response & Protection Dynamics`
+                  : `⚡ LIVE DSO — All waveform panels update instantly from circuit sliders (Vcc=${params.vcc}V, Vi=${params.vinPeak}V, RL=${params.rLoad}Ω, β=${params.beta||100})`}
+              </div>
+              {selectedPracticalNo === 4 && (
+                <div style={{ display: 'flex', gap: '8px', fontSize: '0.7rem' }}>
+                  <span style={{ color: '#38bdf8' }}>Vpeak: <strong>{currentP4ObsRow.vPeak} V</strong></span>
+                  <span style={{ color: '#ec4899' }}>Rise Time tr: <strong>{currentP4ObsRow.riseTimeUs} µs</strong></span>
+                  <span style={{ color: '#fbbf24' }}>dv/dt: <strong>{currentP4ObsRow.dvDtVoltsPerUs} V/µs</strong></span>
+                  <span style={{ color: '#f43f5e' }}>Idisch(pk): <strong>{currentP4ObsRow.iDischargePeakA} A</strong></span>
+                </div>
+              )}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-              {/* Panel 1: Digital Storage Oscilloscope (DSO) Screen Interface */}
-              <div style={{ background: '#020617', borderRadius: '10px', padding: '12px', border: selectedPracticalNo === 2 && p2Mode === 'classB' ? '1.5px solid #f59e0b' : '1.5px solid #0284c7', boxShadow: '0 4px 20px rgba(0,0,0,0.5)' }}>
-                {/* DSO Header & Status Bar */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', paddingBottom: '6px', borderBottom: '1px solid #1e293b', fontSize: '0.76rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ background: '#0284c7', color: '#fff', fontSize: '0.65rem', fontWeight: 900, padding: '2px 6px', borderRadius: '4px', letterSpacing: '0.5px' }}>
-                      DSO-2000
-                    </span>
-                    <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
-                      🖥️ Dual Channel Scope — Sine Input vs Output Waveform
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(34,197,94,0.15)', color: '#4ade80', fontSize: '0.66rem', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(34,197,94,0.3)' }}>
-                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#4ade80', animation: 'pulse 1s infinite' }} />
-                      RUN / TRIG'D
-                    </span>
-                    <button
-                      onClick={() => setIsLiveAnim(!isLiveAnim)}
-                      style={{ background: isLiveAnim ? 'rgba(34,197,94,0.15)' : 'var(--bg-card)', border: `1px solid ${isLiveAnim ? '#4ade80' : 'var(--border-color)'}`, color: isLiveAnim ? '#4ade80' : 'var(--text-primary)', borderRadius: '4px', padding: '2px 8px', fontSize: '0.68rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
-                    >
-                      {isLiveAnim ? <Pause size={10} /> : <Play size={10} />}
-                      <span>{isLiveAnim ? 'Pause' : 'Run'}</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Practical 2 DSO Mode Switcher Toolbar */}
-                {selectedPracticalNo === 2 && (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: p2Mode === 'classB' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(34, 197, 94, 0.15)', border: `1px solid ${p2Mode === 'classB' ? '#f59e0b' : '#22c55e'}`, borderRadius: '6px', padding: '4px 8px', marginBottom: '6px', fontSize: '0.72rem' }}>
-                    <span style={{ color: p2Mode === 'classB' ? '#fbbf24' : '#4ade80', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      {p2Mode === 'classB' ? '⚠️ CLASS B DSO: Crossover Notch Visible (|Vin| < 0.70V)' : '🛡️ CLASS AB DSO: Diode Bias Offset Active (Clean Sine Wave)'}
-                    </span>
-                    <div style={{ display: 'flex', gap: '4px' }}>
+            {selectedPracticalNo === 4 ? (
+              /* PRACTICAL 4: 4-CHANNEL DSO OSCILLOSCOPE FOR SCR RC SNUBBER TRANSIENT PROTECTION */
+              <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '12px' }}>
+                {/* Left Panel: Digital Storage Oscilloscope (DSO-4000) Screen */}
+                <div style={{ background: '#020617', borderRadius: '10px', padding: '12px', border: '1.5px solid #0284c7', boxShadow: '0 4px 20px rgba(0,0,0,0.5)' }}>
+                  {/* DSO Header & Status Bar */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', paddingBottom: '6px', borderBottom: '1px solid #1e293b', fontSize: '0.76rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ background: '#0284c7', color: '#fff', fontSize: '0.65rem', fontWeight: 900, padding: '2px 6px', borderRadius: '4px', letterSpacing: '0.5px' }}>
+                        DSO-4000
+                      </span>
+                      <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
+                        🖥️ Quad Channel Scope — Snubber Switching Transient & Discharge Pulse
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(34,197,94,0.15)', color: '#4ade80', fontSize: '0.66rem', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(34,197,94,0.3)' }}>
+                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#4ade80', animation: 'pulse 1s infinite' }} />
+                        TRIGGERED
+                      </span>
                       <button
-                        onClick={() => { setP2Mode('classB'); setParams(p => ({ ...p, vBias: 0.0 })); }}
-                        style={{ padding: '2px 8px', borderRadius: '4px', border: `1px solid ${p2Mode === 'classB' ? '#fbbf24' : 'var(--border-color)'}`, background: p2Mode === 'classB' ? '#fbbf24' : 'var(--bg-card)', color: p2Mode === 'classB' ? '#000' : 'var(--text-secondary)', fontSize: '0.67rem', fontWeight: 800, cursor: 'pointer' }}
+                        onClick={() => setIsLiveAnim(!isLiveAnim)}
+                        style={{ background: isLiveAnim ? 'rgba(34,197,94,0.15)' : 'var(--bg-card)', border: `1px solid ${isLiveAnim ? '#4ade80' : 'var(--border-color)'}`, color: isLiveAnim ? '#4ade80' : 'var(--text-primary)', borderRadius: '4px', padding: '2px 8px', fontSize: '0.68rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                       >
-                        ⚡ Class B (Notched)
-                      </button>
-                      <button
-                        onClick={() => { setP2Mode('classAB'); setParams(p => ({ ...p, vBias: p2VbeCutoff })); }}
-                        style={{ padding: '2px 8px', borderRadius: '4px', border: `1px solid ${p2Mode === 'classAB' ? '#4ade80' : 'var(--border-color)'}`, background: p2Mode === 'classAB' ? '#4ade80' : 'var(--bg-card)', color: p2Mode === 'classAB' ? '#000' : 'var(--text-secondary)', fontSize: '0.67rem', fontWeight: 800, cursor: 'pointer' }}
-                      >
-                        🛡️ Class AB (Clean)
+                        {isLiveAnim ? <Pause size={10} /> : <Play size={10} />}
+                        <span>{isLiveAnim ? 'Pause' : 'Run'}</span>
                       </button>
                     </div>
                   </div>
-                )}
 
-                {/* DSO CRT Grid Display Screen */}
-                <div style={{ position: 'relative', background: '#020914', borderRadius: '6px', border: '1px solid #1e293b', overflow: 'hidden' }}>
-                  {/* DSO Top On-Screen Display (OSD) Header Info */}
-                  <div style={{ position: 'absolute', top: 6, left: 10, right: 10, display: 'flex', justifyContent: 'space-between', fontSize: '0.66rem', fontFamily: 'monospace', zIndex: 10, pointerEvents: 'none' }}>
-                    <span style={{ color: '#22d3ee', fontWeight: 700, background: 'rgba(2,9,20,0.85)', padding: '1px 5px', borderRadius: '3px', border: '1px solid rgba(34,211,238,0.3)' }}>
-                      CH1: 1.00V/div (Sine In: {(params.vinPeak * 2).toFixed(2)}Vpp)
-                    </span>
-                    <span style={{ color: '#f43f5e', fontWeight: 700, background: 'rgba(2,9,20,0.85)', padding: '1px 5px', borderRadius: '3px', border: '1px solid rgba(244,63,94,0.3)' }}>
-                      CH2: 2.00V/div (Output: {(metrics.vOutPeak * 2).toFixed(2)}Vpp)
-                    </span>
-                    <span style={{ color: '#94a3b8', background: 'rgba(2,9,20,0.85)', padding: '1px 5px', borderRadius: '3px' }}>
-                      TB: 250µs/div
-                    </span>
-                  </div>
-
-                  <svg width="100%" height="165" viewBox={`0 0 ${svgW} ${svgH}`}>
-                    <defs>
-                      {/* Subdivided DSO Screen Grid */}
-                      <pattern id="dsoGrid" width="40" height="35" patternUnits="userSpaceOnUse">
-                        <path d="M 40 0 L 0 0 0 35" fill="none" stroke="#0f2139" strokeWidth="0.8"/>
-                        <circle cx="20" cy="17.5" r="0.8" fill="#1e3a5f" />
-                      </pattern>
-                    </defs>
-                    <rect x={pad} y={pad} width={svgW - 2*pad} height={svgH - 2*pad} fill="#020914" />
-                    <rect x={pad} y={pad} width={svgW - 2*pad} height={svgH - 2*pad} fill="url(#dsoGrid)" stroke="#1e3a5f" strokeWidth="1" />
-
-                    {/* DSO Zero Axis Line */}
-                    <line x1={pad} y1={svgH/2} x2={svgW-pad} y2={svgH/2} stroke="#334155" strokeWidth={1.5} strokeDasharray="6 3" />
-
-                    {/* Deadband region highlight band for Class B crossover distortion */}
-                    {selectedPracticalNo === 2 && p2Mode === 'classB' && (
-                      <g>
-                        {/* Upper cutoff threshold +Vbe (0.7V) */}
-                        <line
-                          x1={pad}
-                          y1={svgH / 2 - (p2VbeCutoff / (params.vcc * 0.6)) * (svgH / 2 - pad)}
-                          x2={svgW - pad}
-                          y2={svgH / 2 - (p2VbeCutoff / (params.vcc * 0.6)) * (svgH / 2 - pad)}
-                          stroke="#fbbf24"
-                          strokeWidth={1.2}
-                          strokeDasharray="4 2"
-                        />
-                        {/* Lower cutoff threshold -Vbe (-0.7V) */}
-                        <line
-                          x1={pad}
-                          y1={svgH / 2 + (p2VbeCutoff / (params.vcc * 0.6)) * (svgH / 2 - pad)}
-                          x2={svgW - pad}
-                          y2={svgH / 2 + (p2VbeCutoff / (params.vcc * 0.6)) * (svgH / 2 - pad)}
-                          stroke="#fbbf24"
-                          strokeWidth={1.2}
-                          strokeDasharray="4 2"
-                        />
-                        {/* Shaded deadband band */}
-                        <rect
-                          x={pad}
-                          y={svgH / 2 - (p2VbeCutoff / (params.vcc * 0.6)) * (svgH / 2 - pad)}
-                          width={svgW - 2 * pad}
-                          height={(p2VbeCutoff / (params.vcc * 0.6)) * (svgH - 2 * pad) * 2}
-                          fill="rgba(245, 158, 11, 0.22)"
-                        />
-                        {/* DSO On-Screen Measurement Cursor Banner */}
-                        <rect x={svgW / 2 - 140} y={svgH / 2 - 11} width={280} height={22} rx={4} fill="#030914" stroke="#fbbf24" strokeWidth={1} />
-                        <text x={svgW / 2} y={svgH / 2 + 4} textAnchor="middle" fill="#fbbf24" fontSize="8.5" fontWeight="900" fontFamily="monospace">
-                          ⚡ CURSOR A-B: ΔV = 1.40V | CH2 NOTCH (Q1 &amp; Q2 OFF)
-                        </text>
-                      </g>
-                    )}
-
-                    {/* CH1 Input Sine Wave — Glowing dashed Cyan */}
-                    <path d={buildTimeDomainPath('vIn')} fill="none" stroke="#22d3ee" strokeWidth={2} strokeDasharray="7 4" filter="drop-shadow(0 0 3px #22d3ee)" />
-
-                    {/* CH2 Output Waveform — Glowing solid Rose/Pink with crossover notch */}
-                    <path d={buildTimeDomainPath('vOut')} fill="none" stroke="#f43f5e" strokeWidth={3} strokeLinecap="round" filter="drop-shadow(0 0 4px #f43f5e)" />
-                  </svg>
-
-                  {/* DSO Bottom On-Screen Display (OSD) Footer Measurements */}
-                  <div style={{ position: 'absolute', bottom: 4, left: 10, right: 10, display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', fontFamily: 'monospace', color: '#94a3b8', background: 'rgba(2,9,20,0.85)', padding: '2px 6px', borderRadius: '3px', borderTop: '1px solid #1e293b' }}>
-                    <span>CH1: <strong style={{ color: '#22d3ee' }}>Sine Wave ({params.vinPeak.toFixed(2)}V pk)</strong></span>
-                    <span>CH2: <strong style={{ color: '#f43f5e' }}>{selectedPracticalNo === 2 && p2Mode === 'classB' ? 'Notched Output' : 'Clean Output'} ({metrics.vOutPeak.toFixed(2)}V pk)</strong></span>
-                    <span>Freq: <strong style={{ color: '#4ade80' }}>1.00 kHz</strong></span>
-                    <span>THD: <strong style={{ color: selectedPracticalNo === 2 && p2Mode === 'classB' ? '#fbbf24' : '#4ade80' }}>{selectedPracticalNo === 2 && p2Mode === 'classB' ? '4.8%' : '0.2%'}</strong></span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Panel 2: Vo vs Vi Voltage Transfer Characteristic or Ic vs Vce */}
-              <div style={{ background: '#020617', borderRadius: '10px', padding: '12px', border: selectedPracticalNo === 2 ? '1px solid rgba(245,158,11,0.5)' : '1px solid rgba(74,222,128,0.3)' }}>
-                {selectedPracticalNo === 2 ? (
-                  <>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ color: p2Mode === 'classB' ? '#fbbf24' : '#4ade80' }}>
-                        ⚡ Transfer Characteristic: Output Vo (V) vs Sine Wave Input Vi (V)
+                  {/* DSO CRT Grid Display Screen */}
+                  <div style={{ position: 'relative', background: '#020914', borderRadius: '6px', border: '1px solid #1e293b', overflow: 'hidden' }}>
+                    {/* DSO Top On-Screen Display (OSD) Header Info */}
+                    <div style={{ position: 'absolute', top: 6, left: 10, right: 10, display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', fontFamily: 'monospace', zIndex: 10, pointerEvents: 'none' }}>
+                      <span style={{ color: '#38bdf8', fontWeight: 700, background: 'rgba(2,9,20,0.85)', padding: '1px 5px', borderRadius: '3px', border: '1px solid rgba(56,189,248,0.3)' }}>
+                        CH1: Vs = {currentP4ObsRow.vPeak}V (Peak)
                       </span>
-                      <span style={{ fontSize: '0.68rem', padding: '2px 7px', background: p2Mode === 'classB' ? 'rgba(245,158,11,0.15)' : 'rgba(34,197,94,0.15)', border: `1px solid ${p2Mode === 'classB' ? '#f59e0b' : '#22c55e'}`, borderRadius: '4px', color: p2Mode === 'classB' ? '#fbbf24' : '#4ade80', fontWeight: 700 }}>
-                        {p2Mode === 'classB' ? 'Class B Deadband (-0.7V to +0.7V)' : 'Class AB Linear Pre-Biased'}
+                      <span style={{ color: '#f59e0b', fontWeight: 700, background: 'rgba(2,9,20,0.85)', padding: '1px 5px', borderRadius: '3px', border: '1px solid rgba(245,158,11,0.3)' }}>
+                        CH2: VAK = {currentP4ObsRow.vAk}V (tr = {currentP4ObsRow.riseTimeUs}µs)
+                      </span>
+                      <span style={{ color: '#ec4899', fontWeight: 700, background: 'rgba(2,9,20,0.85)', padding: '1px 5px', borderRadius: '3px', border: '1px solid rgba(236,72,153,0.3)' }}>
+                        CH3: Idisch = {currentP4ObsRow.iDischargePeakA}A pk
+                      </span>
+                      <span style={{ color: '#10b981', fontWeight: 700, background: 'rgba(2,9,20,0.85)', padding: '1px 5px', borderRadius: '3px', border: '1px solid rgba(16,185,129,0.3)' }}>
+                        CH4: VL = {currentP4ObsRow.vLoad}V
                       </span>
                     </div>
 
                     {(() => {
-                      const viMax = Math.max(2.5, params.vinPeak * 1.2);
-                      const voMax = Math.max(5.0, metrics.vOutPeak * 1.2);
-                      const W2 = 285, H2 = 145, px2 = 32, py2 = 14;
-                      const toX2 = (vi: number) => px2 + ((vi + viMax) / (2 * viMax)) * (W2 - px2 - 10);
-                      const toY2 = (vo: number) => H2 / 2 - (vo / voMax) * (H2 / 2 - py2);
+                      const dsoW = 540;
+                      const dsoH = 220;
+                      const pX = 35;
+                      const pY = 25;
+                      const maxV = Math.max(10, p4Vs * 1.15);
+                      const maxI = Math.max(1, currentP4ObsRow.iDischargePeakA * 1.25);
+                      const tMaxUs = 150;
 
-                      // Build Class B transfer path with deadband flat segment at 0V
-                      const ptsClassB: string[] = [];
-                      const ptsClassAB: string[] = [];
-                      const numPts = 100;
-                      for (let i = 0; i <= numPts; i++) {
-                        const vi = -viMax + (i / numPts) * (2 * viMax);
-                        // Class B: deadband when |vi| < p2VbeCutoff
-                        let voB = 0;
-                        if (vi > p2VbeCutoff) voB = Math.min(params.vcc - 1, params.gain * (vi - p2VbeCutoff));
-                        else if (vi < -p2VbeCutoff) voB = Math.max(-(params.vcc - 1), params.gain * (vi + p2VbeCutoff));
+                      const toX = (tUs: number) => pX + (tUs / tMaxUs) * (dsoW - 2 * pX);
+                      const toYVolt = (v: number) => dsoH - pY - (v / maxV) * (dsoH - 2 * pY);
+                      const toYCurr = (iA: number) => dsoH - pY - (iA / maxI) * (dsoH - 2 * pY);
 
-                        // Class AB: continuous linear response
-                        const voAB = Math.min(params.vcc - 0.8, Math.max(-(params.vcc - 0.8), params.gain * vi));
+                      // Build SVG paths for the 4 scope channels
+                      const ch1VsPts: string[] = [];
+                      const ch2VAkPts: string[] = [];
+                      const ch3IdischPts: string[] = [];
+                      const ch4VLoadPts: string[] = [];
 
-                        ptsClassB.push(`${i === 0 ? 'M' : 'L'} ${toX2(vi).toFixed(1)} ${toY2(voB).toFixed(1)}`);
-                        ptsClassAB.push(`${i === 0 ? 'M' : 'L'} ${toX2(vi).toFixed(1)} ${toY2(voAB).toFixed(1)}`);
-                      }
+                      p4WavePoints.forEach((pt, idx) => {
+                        const x = toX(pt.timeUs);
+                        ch1VsPts.push(`${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${toYVolt(pt.vs).toFixed(1)}`);
+                        ch2VAkPts.push(`${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${toYVolt(pt.vAk).toFixed(1)}`);
+                        ch3IdischPts.push(`${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${toYCurr(pt.iDischarge).toFixed(1)}`);
+                        ch4VLoadPts.push(`${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${toYVolt(pt.vLoad).toFixed(1)}`);
+                      });
 
-                      // Current instantaneous operating point from animation
-                      const curVi = wavePoints.length > 0 ? wavePoints[wavePoints.length - 1].vIn : 0;
-                      const curVo = wavePoints.length > 0 ? wavePoints[wavePoints.length - 1].vOut : 0;
+                      // 10% and 90% Rise Time Thresholds for CH2 (VAK)
+                      const v10 = 0.1 * p4Vs;
+                      const v90 = 0.9 * p4Vs;
+                      const t10 = -currentP4ObsRow.tauChargeUs * Math.log(1 - 0.1);
+                      const t90 = -currentP4ObsRow.tauChargeUs * Math.log(1 - 0.9);
 
                       return (
-                        <svg width="100%" height="150" viewBox={`0 0 ${W2} ${H2}`}>
-                          {/* Grid */}
-                          <line x1={px2} y1={H2/2} x2={W2-10} y2={H2/2} stroke="#334155" strokeWidth={1} />
-                          <line x1={W2/2+10} y1={py2} x2={W2/2+10} y2={H2-py2} stroke="#334155" strokeWidth={1} />
+                        <svg width="100%" height="200" viewBox={`0 0 ${dsoW} ${dsoH}`}>
+                          <defs>
+                            <pattern id="snubberDsoGrid" width="36" height="28" patternUnits="userSpaceOnUse">
+                              <path d="M 36 0 L 0 0 0 28" fill="none" stroke="#0f2139" strokeWidth="0.8" />
+                              <circle cx="18" cy="14" r="0.8" fill="#1e3a5f" />
+                            </pattern>
+                          </defs>
 
-                          {/* Deadband region shaded box on X-axis */}
-                          {p2Mode === 'classB' && (
+                          {/* CRT Screen Background & Grid */}
+                          <rect x={pX} y={pY} width={dsoW - 2 * pX} height={dsoH - 2 * pY} fill="#020914" />
+                          <rect x={pX} y={pY} width={dsoW - 2 * pX} height={dsoH - 2 * pY} fill="url(#snubberDsoGrid)" stroke="#1e3a5f" strokeWidth="1" />
+
+                          {/* Zero Axis Line */}
+                          <line x1={pX} y1={dsoH - pY} x2={dsoW - pX} y2={dsoH - pY} stroke="#334155" strokeWidth={1.5} />
+
+                          {/* 10% and 90% Voltage Levels for Rise Time Measurement */}
+                          <line x1={pX} y1={toYVolt(v10)} x2={dsoW - pX} y2={toYVolt(v10)} stroke="#ec4899" strokeWidth={0.8} strokeDasharray="3 3" opacity={0.6} />
+                          <line x1={pX} y1={toYVolt(v90)} x2={dsoW - pX} y2={toYVolt(v90)} stroke="#ec4899" strokeWidth={0.8} strokeDasharray="3 3" opacity={0.6} />
+                          <text x={pX + 4} y={toYVolt(v10) - 2} fill="#ec4899" fontSize="7" fontFamily="monospace">10% ({v10.toFixed(0)}V)</text>
+                          <text x={pX + 4} y={toYVolt(v90) - 2} fill="#ec4899" fontSize="7" fontFamily="monospace">90% ({v90.toFixed(0)}V)</text>
+
+                          {/* Rise Time tr Visual Cursors */}
+                          {t90 <= tMaxUs && (
                             <g>
-                              <rect
-                                x={toX2(-p2VbeCutoff)}
-                                y={py2}
-                                width={toX2(p2VbeCutoff) - toX2(-p2VbeCutoff)}
-                                height={H2 - 2 * py2}
-                                fill="rgba(245, 158, 11, 0.16)"
-                                stroke="rgba(245, 158, 11, 0.4)"
-                                strokeDasharray="3 2"
-                              />
-                              <text x={W2/2+10} y={py2+10} textAnchor="middle" fill="#fbbf24" fontSize="7.5" fontWeight="800">
-                                Deadband: -{p2VbeCutoff}V to +{p2VbeCutoff}V
+                              {/* Vertical cursor at 10% rise */}
+                              <line x1={toX(t10)} y1={pY} x2={toX(t10)} y2={dsoH - pY} stroke="#ec4899" strokeWidth={1.2} strokeDasharray="4 2" />
+                              {/* Vertical cursor at 90% rise */}
+                              <line x1={toX(t90)} y1={pY} x2={toX(t90)} y2={dsoH - pY} stroke="#ec4899" strokeWidth={1.2} strokeDasharray="4 2" />
+                              {/* Horizontal Dimension Arrow for Rise Time */}
+                              <line x1={toX(t10)} y1={toYVolt(v90) + 14} x2={toX(t90)} y2={toYVolt(v90) + 14} stroke="#ec4899" strokeWidth={1.5} />
+                              <rect x={toX((t10 + t90) / 2) - 34} y={toYVolt(v90) + 7} width="68" height="14" rx="3" fill="#020914" stroke="#ec4899" strokeWidth={1} />
+                              <text x={toX((t10 + t90) / 2)} y={toYVolt(v90) + 17} textAnchor="middle" fill="#ec4899" fontSize="8" fontWeight="900" fontFamily="monospace">
+                                tr={currentP4ObsRow.riseTimeUs}µs
                               </text>
                             </g>
                           )}
 
-                          {/* Axes labels */}
-                          <text x={W2-25} y={H2/2 - 4} fill="#94a3b8" fontSize="7.5" fontWeight="700">Vi (V)</text>
-                          <text x={W2/2+14} y={py2 + 2} fill="#94a3b8" fontSize="7.5" fontWeight="700">+Vo</text>
-                          <text x={W2/2+14} y={H2 - py2 - 2} fill="#94a3b8" fontSize="7.5" fontWeight="700">-Vo</text>
+                          {/* CH1: Step Supply Vs (Cyan dashed) */}
+                          <path d={ch1VsPts.join(' ')} fill="none" stroke="#38bdf8" strokeWidth={1.5} strokeDasharray="6 3" />
 
-                          {/* Class AB Reference curve (Dashed green) */}
-                          <path d={ptsClassAB.join(' ')} fill="none" stroke="#22c55e" strokeWidth={1.5} strokeDasharray="4 3" opacity={p2Mode === 'classAB' ? 1.0 : 0.4} />
+                          {/* CH2: SCR Anode-Cathode Voltage VAK (Amber solid) */}
+                          <path d={ch2VAkPts.join(' ')} fill="none" stroke="#f59e0b" strokeWidth={2.8} filter="drop-shadow(0 0 3px rgba(245,158,11,0.6))" />
 
-                          {/* Class B Transfer curve (Solid Amber / Pink) */}
-                          <path d={ptsClassB.join(' ')} fill="none" stroke={p2Mode === 'classB' ? '#f59e0b' : '#38bdf8'} strokeWidth={2.8} strokeLinecap="round" />
+                          {/* CH3: Snubber Discharge Current i_discharge (Pink solid) */}
+                          <path d={ch3IdischPts.join(' ')} fill="none" stroke="#ec4899" strokeWidth={2.5} filter="drop-shadow(0 0 3px rgba(236,72,153,0.6))" />
 
-                          {/* Live operating point tracking dot */}
-                          <circle cx={toX2(curVi)} cy={toY2(curVo)} r="7" fill="none" stroke="#f43f5e" strokeWidth={1.5}>
-                            <animate attributeName="r" values="4;9;4" dur="1.5s" repeatCount="indefinite" />
-                          </circle>
-                          <circle cx={toX2(curVi)} cy={toY2(curVo)} r="4" fill="#f43f5e" />
-                          <text x={Math.min(toX2(curVi) + 6, W2 - 75)} y={Math.max(toY2(curVo) - 6, py2 + 10)} fill="#f43f5e" fontSize="7.5" fontWeight="800">
-                            ({curVi.toFixed(2)}V, {curVo.toFixed(2)}V)
+                          {/* CH4: Load Voltage VL (Emerald green) */}
+                          <path d={ch4VLoadPts.join(' ')} fill="none" stroke="#10b981" strokeWidth={1.8} strokeDasharray="4 2" />
+
+                          {/* Peak Voltage Marker Annotation */}
+                          <circle cx={toX(45)} cy={toYVolt(p4Vs)} r="4" fill="#38bdf8" stroke="#fff" strokeWidth={1.5} />
+                          <text x={toX(45) + 6} y={toYVolt(p4Vs) - 4} fill="#38bdf8" fontSize="8" fontWeight="800" fontFamily="monospace">
+                            Vpeak = {currentP4ObsRow.vPeak}V
                           </text>
 
-                          {/* Legend */}
-                          <line x1={px2+2} y1={H2-4} x2={px2+22} y2={H2-4} stroke="#f59e0b" strokeWidth={2} />
-                          <text x={px2+25} y={H2-2} fill="#f59e0b" fontSize="7.5">Class B Notched</text>
-                          <line x1={px2+105} y1={H2-4} x2={px2+125} y2={H2-4} stroke="#22c55e" strokeWidth={1.5} strokeDasharray="3 2" />
-                          <text x={px2+128} y={H2-2} fill="#22c55e" fontSize="7.5">Class AB Linear</text>
+                          {/* Peak Discharge Current Pulse Marker */}
+                          {p4ScrTriggered && (
+                            <g>
+                              <circle cx={toX(50.5)} cy={toYCurr(currentP4ObsRow.iDischargePeakA)} r="4" fill="#ec4899" stroke="#fff" strokeWidth={1.5} />
+                              <text x={toX(50.5) + 6} y={toYCurr(currentP4ObsRow.iDischargePeakA) + 3} fill="#ec4899" fontSize="8" fontWeight="800" fontFamily="monospace">
+                                Ipk = {currentP4ObsRow.iDischargePeakA}A
+                              </text>
+                            </g>
+                          )}
                         </svg>
                       );
                     })()}
-                  </>
-                ) : (
-                  <>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span>📈 Output Characteristics: Ic (mA) vs Vce (V)</span>
-                      <span style={{ fontSize: '0.68rem', padding: '2px 7px', background: 'rgba(251,191,36,0.15)', border: '1px solid rgba(251,191,36,0.4)', borderRadius: '4px', color: '#fbbf24' }}>
-                        Ib family • DC Load Line • Live Q
+
+                    {/* DSO Bottom Measurements Bar */}
+                    <div style={{ position: 'absolute', bottom: 4, left: 10, right: 10, display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', fontFamily: 'monospace', color: '#94a3b8', background: 'rgba(2,9,20,0.85)', padding: '2px 6px', borderRadius: '3px', borderTop: '1px solid #1e293b' }}>
+                      <span>⚡ Peak Voltage: <strong style={{ color: '#38bdf8' }}>{currentP4ObsRow.vPeak} V</strong></span>
+                      <span>⏱️ Rise Time (10-90%): <strong style={{ color: '#ec4899' }}>{currentP4ObsRow.riseTimeUs} µs</strong></span>
+                      <span>📈 dv/dt: <strong style={{ color: '#fbbf24' }}>{currentP4ObsRow.dvDtVoltsPerUs} V/µs</strong></span>
+                      <span>💥 Peak Discharge Ipk: <strong style={{ color: '#f43f5e' }}>{currentP4ObsRow.iDischargePeakA} A</strong></span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Panel: Quantitative Snubber & SCR Transient Protection Analysis */}
+                <div style={{ background: '#020617', borderRadius: '10px', padding: '12px', border: '1px solid rgba(192,132,252,0.4)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#c084fc', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span>🔬 TRANSIENT SNUBBER &amp; SCR PROTECTION ANALYSIS</span>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                    <div style={{ background: 'rgba(56,189,248,0.08)', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(56,189,248,0.2)' }}>
+                      <strong style={{ color: '#38bdf8' }}>1. Peak Voltage (Vpeak):</strong>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2px' }}>
+                        <span>Vs = {p4Vs} V</span>
+                        <strong style={{ color: '#fff' }}>Vpeak = {currentP4ObsRow.vPeak} V</strong>
+                      </div>
+                    </div>
+
+                    <div style={{ background: 'rgba(236,72,153,0.08)', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(236,72,153,0.2)' }}>
+                      <strong style={{ color: '#ec4899' }}>2. Voltage Rise Time (tr, 10% to 90%):</strong>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2px' }}>
+                        <span>tr = 2.2 × (RL + R) × C</span>
+                        <strong style={{ color: '#ec4899' }}>{currentP4ObsRow.riseTimeUs} µs</strong>
+                      </div>
+                    </div>
+
+                    <div style={{ background: 'rgba(245,158,11,0.08)', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(245,158,11,0.2)' }}>
+                      <strong style={{ color: '#f59e0b' }}>3. Max Rate of Voltage Rise (dv/dt)max:</strong>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2px' }}>
+                        <span>(dv/dt) = 0.632 × Vs / τcharge</span>
+                        <strong style={{ color: '#f59e0b' }}>{currentP4ObsRow.dvDtVoltsPerUs} V/µs</strong>
+                      </div>
+                    </div>
+
+                    <div style={{ background: 'rgba(244,63,94,0.08)', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(244,63,94,0.2)' }}>
+                      <strong style={{ color: '#f43f5e' }}>4. Peak Snubber Discharge Current (Idisch,pk):</strong>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2px' }}>
+                        <span>Ipk = (Vs - VF) / R ≈ Vs / R</span>
+                        <strong style={{ color: '#f43f5e' }}>{currentP4ObsRow.iDischargePeakA} A</strong>
+                      </div>
+                    </div>
+
+                    <div style={{ background: 'rgba(16,185,129,0.08)', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(16,185,129,0.2)' }}>
+                      <strong style={{ color: '#10b981' }}>5. Snubber Time Constants:</strong>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2px' }}>
+                        <span>τcharge = (RL+R)·C</span>
+                        <strong style={{ color: '#10b981' }}>{currentP4ObsRow.tauChargeUs} µs</strong>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2px' }}>
+                        <span>τdischarge = R·C</span>
+                        <strong style={{ color: '#10b981' }}>{currentP4ObsRow.tauDischargeUs} µs</strong>
+                      </div>
+                    </div>
+
+                    <div style={{ background: 'rgba(192,132,252,0.08)', padding: '6px 8px', borderRadius: '6px', border: '1px solid rgba(192,132,252,0.2)' }}>
+                      <strong style={{ color: '#c084fc' }}>6. Stored Energy &amp; di/dt Suppression:</strong>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2px' }}>
+                        <span>E = ½ C Vs²</span>
+                        <strong style={{ color: '#c084fc' }}>{currentP4ObsRow.energyStoredMilliJoules} mJ</strong>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '2px' }}>
+                        <span>(di/dt)max = Ipk / τdis</span>
+                        <strong style={{ color: '#c084fc' }}>{currentP4ObsRow.diDtMaxAmpsPerUs} A/µs</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              /* PRACTICAL 1, 2, 3: ANALOG POWER AMPLIFIER WAVEFORMS & DSO */
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                {/* Panel 1: Digital Storage Oscilloscope (DSO) Screen Interface */}
+                <div style={{ background: '#020617', borderRadius: '10px', padding: '12px', border: selectedPracticalNo === 2 && p2Mode === 'classB' ? '1.5px solid #f59e0b' : '1.5px solid #0284c7', boxShadow: '0 4px 20px rgba(0,0,0,0.5)' }}>
+                  {/* DSO Header & Status Bar */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', paddingBottom: '6px', borderBottom: '1px solid #1e293b', fontSize: '0.76rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ background: '#0284c7', color: '#fff', fontSize: '0.65rem', fontWeight: 900, padding: '2px 6px', borderRadius: '4px', letterSpacing: '0.5px' }}>
+                        DSO-2000
+                      </span>
+                      <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
+                        🖥️ Dual Channel Scope — Sine Input vs Output Waveform
                       </span>
                     </div>
-                    {(() => {
-                      const beta = params.beta || 100;
-                      const vcc = params.vcc;
-                      const rL = params.rLoad;
-                      const icSat = (vcc / rL) * 1000; // mA — Ic when Vce=0
-                      const vCeq = metrics.vCeq;
-                      const iCq = metrics.iCqMa;
-                      const ibQua = (iCq / beta) * 1000; // µA — base current at Q-point
-                      // Ib steps: build 6 equally spaced curves around Q-point
-                      const ibStep = Math.max(8, Math.round(ibQua / 3));
-                      const ibLevels = [ibStep, ibStep*2, ibStep*3, ibStep*4, ibStep*5, ibStep*6];
-                      const vceMax = vcc * 1.1;
-                      const icMax = icSat * 1.3;
-                      const W = 285, H = 145, px = 32, py = 12;
-                      const toX = (v: number) => px + (v / vceMax) * (W - px - 8);
-                      const toY = (i: number) => H - py - (i / icMax) * (H - py - 8);
-                      const colors = ['#22d3ee','#34d399','#a78bfa','#fb923c','#f472b6','#38bdf8'];
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(34,197,94,0.15)', color: '#4ade80', fontSize: '0.66rem', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(34,197,94,0.3)' }}>
+                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#4ade80', animation: 'pulse 1s infinite' }} />
+                        RUN / TRIG'D
+                      </span>
+                      <button
+                        onClick={() => setIsLiveAnim(!isLiveAnim)}
+                        style={{ background: isLiveAnim ? 'rgba(34,197,94,0.15)' : 'var(--bg-card)', border: `1px solid ${isLiveAnim ? '#4ade80' : 'var(--border-color)'}`, color: isLiveAnim ? '#4ade80' : 'var(--text-primary)', borderRadius: '4px', padding: '2px 8px', fontSize: '0.68rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                      >
+                        {isLiveAnim ? <Pause size={10} /> : <Play size={10} />}
+                        <span>{isLiveAnim ? 'Pause' : 'Run'}</span>
+                      </button>
+                    </div>
+                  </div>
 
-                      return (
-                        <svg width="100%" height="150" viewBox={`0 0 ${W} ${H}`}>
-                          {/* Grid lines */}
-                          {[0.25,0.5,0.75,1.0].map(frac => (
-                            <g key={`g${frac}`}>
-                              <line x1={px} y1={toY(icMax*frac)} x2={W-8} y2={toY(icMax*frac)} stroke="#1e293b" strokeWidth={0.7} strokeDasharray="3 3"/>
-                              <text x={1} y={toY(icMax*frac)+3} fill="#475569" fontSize="7">{(icMax*frac).toFixed(0)}</text>
-                              <line x1={toX(vceMax*frac)} y1={py} x2={toX(vceMax*frac)} y2={H-py} stroke="#1e293b" strokeWidth={0.7} strokeDasharray="3 3"/>
-                              <text x={toX(vceMax*frac)-5} y={H-py+10} fill="#475569" fontSize="7">{(vceMax*frac).toFixed(1)}</text>
-                            </g>
-                          ))}
-                          {/* Axes */}
-                          <line x1={px} y1={py} x2={px} y2={H-py} stroke="#64748b" strokeWidth={1.5}/>
-                          <line x1={px} y1={H-py} x2={W-8} y2={H-py} stroke="#64748b" strokeWidth={1.5}/>
-                          <text x={1} y={py+5} fill="var(--accent-cyan)" fontSize="8" fontWeight="700">Ic</text>
-                          <text x={1} y={py+13} fill="var(--accent-cyan)" fontSize="7">mA</text>
-                          <text x={W-35} y={H-py+11} fill="var(--accent-cyan)" fontSize="8" fontWeight="700">Vce (V)</text>
-                          {/* Ib curves */}
-                          {ibLevels.map((ibUa, idx) => {
-                            const icActive = (ibUa / 1000) * beta; // mA
-                            const pts: string[] = [];
-                            for (let i = 0; i <= 50; i++) {
-                              const v = (i / 50) * vceMax;
-                              const ic = icActive * (1 - Math.exp(-v / 0.25)) + icActive * 0.03 * (v / vceMax);
-                              pts.push(`${i===0?'M':'L'} ${toX(v).toFixed(1)} ${toY(Math.min(ic, icMax*0.97)).toFixed(1)}`);
-                            }
-                            const icEnd = Math.min((ibUa/1000)*beta, icMax*0.93);
-                            return (
-                              <g key={ibUa}>
-                                <path d={pts.join(' ')} fill="none" stroke={colors[idx%colors.length]} strokeWidth={1.8} opacity={0.88}/>
-                                <text x={W-50} y={toY(icEnd)+3} fill={colors[idx%colors.length]} fontSize="7" fontWeight="700">Ib={ibUa}µA</text>
+                  {/* Practical 2 DSO Mode Switcher Toolbar */}
+                  {selectedPracticalNo === 2 && (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: p2Mode === 'classB' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(34, 197, 94, 0.15)', border: `1px solid ${p2Mode === 'classB' ? '#f59e0b' : '#22c55e'}`, borderRadius: '6px', padding: '4px 8px', marginBottom: '6px', fontSize: '0.72rem' }}>
+                      <span style={{ color: p2Mode === 'classB' ? '#fbbf24' : '#4ade80', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        {p2Mode === 'classB' ? '⚠️ CLASS B DSO: Crossover Notch Visible (|Vin| < 0.70V)' : '🛡️ CLASS AB DSO: Diode Bias Offset Active (Clean Sine Wave)'}
+                      </span>
+                      <div style={{ display: 'flex', gap: '4px' }}>
+                        <button
+                          onClick={() => { setP2Mode('classB'); setParams(p => ({ ...p, vBias: 0.0 })); }}
+                          style={{ padding: '2px 8px', borderRadius: '4px', border: `1px solid ${p2Mode === 'classB' ? '#fbbf24' : 'var(--border-color)'}`, background: p2Mode === 'classB' ? '#fbbf24' : 'var(--bg-card)', color: p2Mode === 'classB' ? '#000' : 'var(--text-secondary)', fontSize: '0.67rem', fontWeight: 800, cursor: 'pointer' }}
+                        >
+                          ⚡ Class B (Notched)
+                        </button>
+                        <button
+                          onClick={() => { setP2Mode('classAB'); setParams(p => ({ ...p, vBias: p2VbeCutoff })); }}
+                          style={{ padding: '2px 8px', borderRadius: '4px', border: `1px solid ${p2Mode === 'classAB' ? '#4ade80' : 'var(--border-color)'}`, background: p2Mode === 'classAB' ? '#4ade80' : 'var(--bg-card)', color: p2Mode === 'classAB' ? '#000' : 'var(--text-secondary)', fontSize: '0.67rem', fontWeight: 800, cursor: 'pointer' }}
+                        >
+                          🛡️ Class AB (Clean)
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* DSO CRT Grid Display Screen */}
+                  <div style={{ position: 'relative', background: '#020914', borderRadius: '6px', border: '1px solid #1e293b', overflow: 'hidden' }}>
+                    {/* DSO Top On-Screen Display (OSD) Header Info */}
+                    <div style={{ position: 'absolute', top: 6, left: 10, right: 10, display: 'flex', justifyContent: 'space-between', fontSize: '0.66rem', fontFamily: 'monospace', zIndex: 10, pointerEvents: 'none' }}>
+                      <span style={{ color: '#22d3ee', fontWeight: 700, background: 'rgba(2,9,20,0.85)', padding: '1px 5px', borderRadius: '3px', border: '1px solid rgba(34,211,238,0.3)' }}>
+                        CH1: 1.00V/div (Sine In: {(params.vinPeak * 2).toFixed(2)}Vpp)
+                      </span>
+                      <span style={{ color: '#f43f5e', fontWeight: 700, background: 'rgba(2,9,20,0.85)', padding: '1px 5px', borderRadius: '3px', border: '1px solid rgba(244,63,94,0.3)' }}>
+                        CH2: 2.00V/div (Output: {(metrics.vOutPeak * 2).toFixed(2)}Vpp)
+                      </span>
+                      <span style={{ color: '#94a3b8', background: 'rgba(2,9,20,0.85)', padding: '1px 5px', borderRadius: '3px' }}>
+                        TB: 250µs/div
+                      </span>
+                    </div>
+
+                    <svg width="100%" height="165" viewBox={`0 0 ${svgW} ${svgH}`}>
+                      <defs>
+                        {/* Subdivided DSO Screen Grid */}
+                        <pattern id="dsoGrid" width="40" height="35" patternUnits="userSpaceOnUse">
+                          <path d="M 40 0 L 0 0 0 35" fill="none" stroke="#0f2139" strokeWidth="0.8"/>
+                          <circle cx="20" cy="17.5" r="0.8" fill="#1e3a5f" />
+                        </pattern>
+                      </defs>
+                      <rect x={pad} y={pad} width={svgW - 2*pad} height={svgH - 2*pad} fill="#020914" />
+                      <rect x={pad} y={pad} width={svgW - 2*pad} height={svgH - 2*pad} fill="url(#dsoGrid)" stroke="#1e3a5f" strokeWidth="1" />
+
+                      {/* DSO Zero Axis Line */}
+                      <line x1={pad} y1={svgH/2} x2={svgW-pad} y2={svgH/2} stroke="#334155" strokeWidth={1.5} strokeDasharray="6 3" />
+
+                      {/* Deadband region highlight band for Class B crossover distortion */}
+                      {selectedPracticalNo === 2 && p2Mode === 'classB' && (
+                        <g>
+                          {/* Upper cutoff threshold +Vbe (0.7V) */}
+                          <line
+                            x1={pad}
+                            y1={svgH / 2 - (p2VbeCutoff / (params.vcc * 0.6)) * (svgH / 2 - pad)}
+                            x2={svgW - pad}
+                            y2={svgH / 2 - (p2VbeCutoff / (params.vcc * 0.6)) * (svgH / 2 - pad)}
+                            stroke="#fbbf24"
+                            strokeWidth={1.2}
+                            strokeDasharray="4 2"
+                          />
+                          {/* Lower cutoff threshold -Vbe (-0.7V) */}
+                          <line
+                            x1={pad}
+                            y1={svgH / 2 + (p2VbeCutoff / (params.vcc * 0.6)) * (svgH / 2 - pad)}
+                            x2={svgW - pad}
+                            y2={svgH / 2 + (p2VbeCutoff / (params.vcc * 0.6)) * (svgH / 2 - pad)}
+                            stroke="#fbbf24"
+                            strokeWidth={1.2}
+                            strokeDasharray="4 2"
+                          />
+                          {/* Shaded deadband band */}
+                          <rect
+                            x={pad}
+                            y={svgH / 2 - (p2VbeCutoff / (params.vcc * 0.6)) * (svgH / 2 - pad)}
+                            width={svgW - 2 * pad}
+                            height={(p2VbeCutoff / (params.vcc * 0.6)) * (svgH - 2 * pad) * 2}
+                            fill="rgba(245, 158, 11, 0.22)"
+                          />
+                          {/* DSO On-Screen Measurement Cursor Banner */}
+                          <rect x={svgW / 2 - 140} y={svgH / 2 - 11} width={280} height={22} rx={4} fill="#030914" stroke="#fbbf24" strokeWidth={1} />
+                          <text x={svgW / 2} y={svgH / 2 + 4} textAnchor="middle" fill="#fbbf24" fontSize="8.5" fontWeight="900" fontFamily="monospace">
+                            ⚡ CURSOR A-B: ΔV = 1.40V | CH2 NOTCH (Q1 &amp; Q2 OFF)
+                          </text>
+                        </g>
+                      )}
+
+                      {/* CH1 Input Sine Wave — Glowing dashed Cyan */}
+                      <path d={buildTimeDomainPath('vIn')} fill="none" stroke="#22d3ee" strokeWidth={2} strokeDasharray="7 4" filter="drop-shadow(0 0 3px #22d3ee)" />
+
+                      {/* CH2 Output Waveform — Glowing solid Rose/Pink with crossover notch */}
+                      <path d={buildTimeDomainPath('vOut')} fill="none" stroke="#f43f5e" strokeWidth={3} strokeLinecap="round" filter="drop-shadow(0 0 4px #f43f5e)" />
+                    </svg>
+
+                    {/* DSO Bottom On-Screen Display (OSD) Footer Measurements */}
+                    <div style={{ position: 'absolute', bottom: 4, left: 10, right: 10, display: 'flex', justifyContent: 'space-between', fontSize: '0.64rem', fontFamily: 'monospace', color: '#94a3b8', background: 'rgba(2,9,20,0.85)', padding: '2px 6px', borderRadius: '3px', borderTop: '1px solid #1e293b' }}>
+                      <span>CH1: <strong style={{ color: '#22d3ee' }}>Sine Wave ({params.vinPeak.toFixed(2)}V pk)</strong></span>
+                      <span>CH2: <strong style={{ color: '#f43f5e' }}>{selectedPracticalNo === 2 && p2Mode === 'classB' ? 'Notched Output' : 'Clean Output'} ({metrics.vOutPeak.toFixed(2)}V pk)</strong></span>
+                      <span>Freq: <strong style={{ color: '#4ade80' }}>1.00 kHz</strong></span>
+                      <span>THD: <strong style={{ color: selectedPracticalNo === 2 && p2Mode === 'classB' ? '#fbbf24' : '#4ade80' }}>{selectedPracticalNo === 2 && p2Mode === 'classB' ? '4.8%' : '0.2%'}</strong></span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Panel 2: Vo vs Vi Voltage Transfer Characteristic or Ic vs Vce */}
+                <div style={{ background: '#020617', borderRadius: '10px', padding: '12px', border: selectedPracticalNo === 2 ? '1px solid rgba(245,158,11,0.5)' : '1px solid rgba(74,222,128,0.3)' }}>
+                  {selectedPracticalNo === 2 ? (
+                    <>
+                      <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ color: p2Mode === 'classB' ? '#fbbf24' : '#4ade80' }}>
+                          ⚡ Transfer Characteristic: Output Vo (V) vs Sine Wave Input Vi (V)
+                        </span>
+                        <span style={{ fontSize: '0.68rem', padding: '2px 7px', background: p2Mode === 'classB' ? 'rgba(245,158,11,0.15)' : 'rgba(34,197,94,0.15)', border: `1px solid ${p2Mode === 'classB' ? '#f59e0b' : '#22c55e'}`, borderRadius: '4px', color: p2Mode === 'classB' ? '#fbbf24' : '#4ade80', fontWeight: 700 }}>
+                          {p2Mode === 'classB' ? 'Class B Deadband (-0.7V to +0.7V)' : 'Class AB Linear Pre-Biased'}
+                        </span>
+                      </div>
+
+                      {(() => {
+                        const viMax = Math.max(2.5, params.vinPeak * 1.2);
+                        const voMax = Math.max(5.0, metrics.vOutPeak * 1.2);
+                        const W2 = 285, H2 = 145, px2 = 32, py2 = 14;
+                        const toX2 = (vi: number) => px2 + ((vi + viMax) / (2 * viMax)) * (W2 - px2 - 10);
+                        const toY2 = (vo: number) => H2 / 2 - (vo / voMax) * (H2 / 2 - py2);
+
+                        // Build Class B transfer path with deadband flat segment at 0V
+                        const ptsClassB: string[] = [];
+                        const ptsClassAB: string[] = [];
+                        const numPts = 100;
+                        for (let i = 0; i <= numPts; i++) {
+                          const vi = -viMax + (i / numPts) * (2 * viMax);
+                          // Class B: deadband when |vi| < p2VbeCutoff
+                          let voB = 0;
+                          if (vi > p2VbeCutoff) voB = Math.min(params.vcc - 1, params.gain * (vi - p2VbeCutoff));
+                          else if (vi < -p2VbeCutoff) voB = Math.max(-(params.vcc - 1), params.gain * (vi + p2VbeCutoff));
+
+                          // Class AB: continuous linear response
+                          const voAB = Math.min(params.vcc - 0.8, Math.max(-(params.vcc - 0.8), params.gain * vi));
+
+                          ptsClassB.push(`${i === 0 ? 'M' : 'L'} ${toX2(vi).toFixed(1)} ${toY2(voB).toFixed(1)}`);
+                          ptsClassAB.push(`${i === 0 ? 'M' : 'L'} ${toX2(vi).toFixed(1)} ${toY2(voAB).toFixed(1)}`);
+                        }
+
+                        // Current instantaneous operating point from animation
+                        const curVi = wavePoints.length > 0 ? wavePoints[wavePoints.length - 1].vIn : 0;
+                        const curVo = wavePoints.length > 0 ? wavePoints[wavePoints.length - 1].vOut : 0;
+
+                        return (
+                          <svg width="100%" height="150" viewBox={`0 0 ${W2} ${H2}`}>
+                            {/* Grid */}
+                            <line x1={px2} y1={H2/2} x2={W2-10} y2={H2/2} stroke="#334155" strokeWidth={1} />
+                            <line x1={W2/2+10} y1={py2} x2={W2/2+10} y2={H2-py2} stroke="#334155" strokeWidth={1} />
+
+                            {/* Deadband region shaded box on X-axis */}
+                            {p2Mode === 'classB' && (
+                              <g>
+                                <rect
+                                  x={toX2(-p2VbeCutoff)}
+                                  y={py2}
+                                  width={toX2(p2VbeCutoff) - toX2(-p2VbeCutoff)}
+                                  height={H2 - 2 * py2}
+                                  fill="rgba(245, 158, 11, 0.16)"
+                                  stroke="rgba(245, 158, 11, 0.4)"
+                                  strokeDasharray="3 2"
+                                />
+                                <text x={W2/2+10} y={py2+10} textAnchor="middle" fill="#fbbf24" fontSize="7.5" fontWeight="800">
+                                  Deadband: -{p2VbeCutoff}V to +{p2VbeCutoff}V
+                                </text>
                               </g>
-                            );
-                          })}
-                          {/* DC Load Line */}
-                          <line x1={toX(0)} y1={toY(icSat)} x2={toX(vcc)} y2={toY(0)} stroke="#f43f5e" strokeWidth={2} strokeDasharray="5 3" opacity={0.9}/>
-                          <text x={toX(vcc)-2} y={toY(0)-4} fill="#f43f5e" fontSize="7.5" fontWeight="700">{vcc}V</text>
-                          <text x={toX(0)+2} y={toY(icSat)-3} fill="#f43f5e" fontSize="7.5" fontWeight="700">{icSat.toFixed(0)}mA</text>
-                          {/* Q-point animated */}
-                          <circle cx={toX(vCeq)} cy={toY(iCq)} r="9" fill="none" stroke="#fbbf24" strokeWidth={1.5} opacity={0.3}>
-                            <animate attributeName="r" values="5;11;5" dur="2.5s" repeatCount="indefinite"/>
-                            <animate attributeName="opacity" values="0.3;0.08;0.3" dur="2.5s" repeatCount="indefinite"/>
-                          </circle>
-                          <circle cx={toX(vCeq)} cy={toY(iCq)} r="4.5" fill="#fbbf24" stroke="#fff" strokeWidth={1.5}/>
-                          <text x={toX(vCeq)+7} y={toY(iCq)-4} fill="#fbbf24" fontSize="8" fontWeight="800">Q ({vCeq.toFixed(1)}V, {iCq.toFixed(1)}mA)</text>
-                          {/* Drop lines */}
-                          <line x1={toX(vCeq)} y1={toY(iCq)} x2={toX(vCeq)} y2={H-py} stroke="#fbbf24" strokeWidth={0.8} strokeDasharray="3 2" opacity={0.5}/>
-                          <line x1={px} y1={toY(iCq)} x2={toX(vCeq)} y2={toY(iCq)} stroke="#fbbf24" strokeWidth={0.8} strokeDasharray="3 2" opacity={0.5}/>
-                        </svg>
-                      );
-                    })()}
-                  </>
-                )}
-              </div>
-            </div>
+                            )}
 
-            {/* Panel 3: Ib vs Vbe — Input Characteristic (full width) */}
-            <div style={{ background: '#020617', borderRadius: '10px', padding: '12px', border: '1px solid rgba(251,191,36,0.3)' }}>
-              <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span>🔶 Input Characteristic: Ib (µA) vs Vbe (V) — NPN Transistor SL100/BC547</span>
-                <span style={{ fontSize: '0.7rem', color: '#fbbf24', fontWeight: 600 }}>β={params.beta||100} → IBQ={((metrics.iCqMa/(params.beta||100))*1000).toFixed(1)}µA at Q-point</span>
+                            {/* Axes labels */}
+                            <text x={W2-25} y={H2/2 - 4} fill="#94a3b8" fontSize="7.5" fontWeight="700">Vi (V)</text>
+                            <text x={W2/2+14} y={py2 + 2} fill="#94a3b8" fontSize="7.5" fontWeight="700">+Vo</text>
+                            <text x={W2/2+14} y={H2 - py2 - 2} fill="#94a3b8" fontSize="7.5" fontWeight="700">-Vo</text>
+
+                            {/* Class AB Reference curve (Dashed green) */}
+                            <path d={ptsClassAB.join(' ')} fill="none" stroke="#22c55e" strokeWidth={1.5} strokeDasharray="4 3" opacity={p2Mode === 'classAB' ? 1.0 : 0.4} />
+
+                            {/* Class B Transfer curve (Solid Amber / Pink) */}
+                            <path d={ptsClassB.join(' ')} fill="none" stroke={p2Mode === 'classB' ? '#f59e0b' : '#38bdf8'} strokeWidth={2.8} strokeLinecap="round" />
+
+                            {/* Live operating point tracking dot */}
+                            <circle cx={toX2(curVi)} cy={toY2(curVo)} r="7" fill="none" stroke="#f43f5e" strokeWidth={1.5}>
+                              <animate attributeName="r" values="4;9;4" dur="1.5s" repeatCount="indefinite" />
+                            </circle>
+                            <circle cx={toX2(curVi)} cy={toY2(curVo)} r="4" fill="#f43f5e" />
+                            <text x={Math.min(toX2(curVi) + 6, W2 - 75)} y={Math.max(toY2(curVo) - 6, py2 + 10)} fill="#f43f5e" fontSize="7.5" fontWeight="800">
+                              ({curVi.toFixed(2)}V, {curVo.toFixed(2)}V)
+                            </text>
+
+                            {/* Legend */}
+                            <line x1={px2+2} y1={H2-4} x2={px2+22} y2={H2-4} stroke="#f59e0b" strokeWidth={2} />
+                            <text x={px2+25} y={H2-2} fill="#f59e0b" fontSize="7.5">Class B Notched</text>
+                            <line x1={px2+105} y1={H2-4} x2={px2+125} y2={H2-4} stroke="#22c55e" strokeWidth={1.5} strokeDasharray="3 2" />
+                            <text x={px2+128} y={H2-2} fill="#22c55e" fontSize="7.5">Class AB Linear</text>
+                          </svg>
+                        );
+                      })()}
+                    </>
+                  ) : (
+                    <>
+                      <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span>📈 Output Characteristics: Ic (mA) vs Vce (V)</span>
+                        <span style={{ fontSize: '0.68rem', padding: '2px 7px', background: 'rgba(251,191,36,0.15)', border: '1px solid rgba(251,191,36,0.4)', borderRadius: '4px', color: '#fbbf24' }}>
+                          Ib family • DC Load Line • Live Q
+                        </span>
+                      </div>
+                      {(() => {
+                        const beta = params.beta || 100;
+                        const vcc = params.vcc;
+                        const rL = params.rLoad;
+                        const icSat = (vcc / rL) * 1000; // mA — Ic when Vce=0
+                        const vCeq = metrics.vCeq;
+                        const iCq = metrics.iCqMa;
+                        const ibQua = (iCq / beta) * 1000; // µA — base current at Q-point
+                        // Ib steps: build 6 equally spaced curves around Q-point
+                        const ibStep = Math.max(8, Math.round(ibQua / 3));
+                        const ibLevels = [ibStep, ibStep*2, ibStep*3, ibStep*4, ibStep*5, ibStep*6];
+                        const vceMax = vcc * 1.1;
+                        const icMax = icSat * 1.3;
+                        const W = 285, H = 145, px = 32, py = 12;
+                        const toX = (v: number) => px + (v / vceMax) * (W - px - 8);
+                        const toY = (i: number) => H - py - (i / icMax) * (H - py - 8);
+                        const colors = ['#22d3ee','#34d399','#a78bfa','#fb923c','#f472b6','#38bdf8'];
+
+                        return (
+                          <svg width="100%" height="150" viewBox={`0 0 ${W} ${H}`}>
+                            {/* Grid lines */}
+                            {[0.25,0.5,0.75,1.0].map(frac => (
+                              <g key={`g${frac}`}>
+                                <line x1={px} y1={toY(icMax*frac)} x2={W-8} y2={toY(icMax*frac)} stroke="#1e293b" strokeWidth={0.7} strokeDasharray="3 3"/>
+                                <text x={1} y={toY(icMax*frac)+3} fill="#475569" fontSize="7">{(icMax*frac).toFixed(0)}</text>
+                                <line x1={toX(vceMax*frac)} y1={py} x2={toX(vceMax*frac)} y2={H-py} stroke="#1e293b" strokeWidth={0.7} strokeDasharray="3 3"/>
+                                <text x={toX(vceMax*frac)-5} y={H-py+10} fill="#475569" fontSize="7">{(vceMax*frac).toFixed(1)}</text>
+                              </g>
+                            ))}
+                            {/* Axes */}
+                            <line x1={px} y1={py} x2={px} y2={H-py} stroke="#64748b" strokeWidth={1.5}/>
+                            <line x1={px} y1={H-py} x2={W-8} y2={H-py} stroke="#64748b" strokeWidth={1.5}/>
+                            <text x={1} y={py+5} fill="var(--accent-cyan)" fontSize="8" fontWeight="700">Ic</text>
+                            <text x={1} y={py+13} fill="var(--accent-cyan)" fontSize="7">mA</text>
+                            <text x={W-35} y={H-py+11} fill="var(--accent-cyan)" fontSize="8" fontWeight="700">Vce (V)</text>
+                            {/* Ib curves */}
+                            {ibLevels.map((ibUa, idx) => {
+                              const icActive = (ibUa / 1000) * beta; // mA
+                              const pts: string[] = [];
+                              for (let i = 0; i <= 50; i++) {
+                                const v = (i / 50) * vceMax;
+                                const ic = icActive * (1 - Math.exp(-v / 0.25)) + icActive * 0.03 * (v / vceMax);
+                                pts.push(`${i===0?'M':'L'} ${toX(v).toFixed(1)} ${toY(Math.min(ic, icMax*0.97)).toFixed(1)}`);
+                              }
+                              const icEnd = Math.min((ibUa/1000)*beta, icMax*0.93);
+                              return (
+                                <g key={ibUa}>
+                                  <path d={pts.join(' ')} fill="none" stroke={colors[idx%colors.length]} strokeWidth={1.8} opacity={0.88}/>
+                                  <text x={W-50} y={toY(icEnd)+3} fill={colors[idx%colors.length]} fontSize="7" fontWeight="700">Ib={ibUa}µA</text>
+                                </g>
+                              );
+                            })}
+                            {/* DC Load Line */}
+                            <line x1={toX(0)} y1={toY(icSat)} x2={toX(vcc)} y2={toY(0)} stroke="#f43f5e" strokeWidth={2} strokeDasharray="5 3" opacity={0.9}/>
+                            <text x={toX(vcc)-2} y={toY(0)-4} fill="#f43f5e" fontSize="7.5" fontWeight="700">{vcc}V</text>
+                            <text x={toX(0)+2} y={toY(icSat)-3} fill="#f43f5e" fontSize="7.5" fontWeight="700">{icSat.toFixed(0)}mA</text>
+                            {/* Q-point animated */}
+                            <circle cx={toX(vCeq)} cy={toY(iCq)} r="9" fill="none" stroke="#fbbf24" strokeWidth={1.5} opacity={0.3}>
+                              <animate attributeName="r" values="5;11;5" dur="2.5s" repeatCount="indefinite"/>
+                              <animate attributeName="opacity" values="0.3;0.08;0.3" dur="2.5s" repeatCount="indefinite"/>
+                            </circle>
+                            <circle cx={toX(vCeq)} cy={toY(iCq)} r="4.5" fill="#fbbf24" stroke="#fff" strokeWidth={1.5}/>
+                            <text x={toX(vCeq)+7} y={toY(iCq)-4} fill="#fbbf24" fontSize="8" fontWeight="800">Q ({vCeq.toFixed(1)}V, {iCq.toFixed(1)}mA)</text>
+                            {/* Drop lines */}
+                            <line x1={toX(vCeq)} y1={toY(iCq)} x2={toX(vCeq)} y2={H-py} stroke="#fbbf24" strokeWidth={0.8} strokeDasharray="3 2" opacity={0.5}/>
+                            <line x1={px} y1={toY(iCq)} x2={toX(vCeq)} y2={toY(iCq)} stroke="#fbbf24" strokeWidth={0.8} strokeDasharray="3 2" opacity={0.5}/>
+                          </svg>
+                        );
+                      })()}
+                    </>
+                  )}
+                </div>
               </div>
-              {(() => {
-                const beta = params.beta || 100;
-                const ibQ = (metrics.iCqMa / beta) * 1000; // µA at Q-point
-                const vbeKnee = 0.65;
-                const W3 = 860, H3 = 115, px3 = 42, py3 = 10;
-                const vbeMax = 1.05;
-                const ibMax = Math.max(ibQ * 2.8, 80);
-                const toX3 = (v: number) => px3 + (v / vbeMax) * (W3 - px3 - 15);
-                const toY3 = (ib: number) => H3 - py3 - (ib / ibMax) * (H3 - py3 - 8);
-                // Build Ib vs Vbe curve (diode equation + Early effect)
-                const pts3: string[] = [];
-                for (let i = 0; i <= 100; i++) {
-                  const vbe = (i / 100) * vbeMax;
-                  // Approximate: Ib = 0 below ~0.55V, then exponential rise
-                  let ib = 0;
-                  if (vbe > 0.55) {
-                    ib = Math.pow((vbe - 0.55) * 180, 2.4) * (80 / beta);
-                  }
-                  pts3.push(`${i===0?'M':'L'} ${toX3(vbe).toFixed(1)} ${toY3(Math.min(ib, ibMax*0.97)).toFixed(1)}`);
-                }
-                // Compute Vbe at Q-point
-                const vbeQ = 0.65 + Math.log(1 + ibQ/50) * 0.025;
-                const qX3 = toX3(Math.min(vbeQ, vbeMax * 0.95));
-                const qY3 = toY3(Math.min(ibQ, ibMax * 0.93));
-                return (
-                  <svg width="100%" height="120" viewBox={`0 0 ${W3} ${H3}`}>
-                    {/* Grid */}
-                    {[0.2,0.4,0.6,0.8,1.0].map(frac => (
-                      <g key={`vbg${frac}`}>
-                        <line x1={toX3(vbeMax*frac)} y1={py3} x2={toX3(vbeMax*frac)} y2={H3-py3} stroke="#1e293b" strokeWidth={0.7} strokeDasharray="3 3"/>
-                        <text x={toX3(vbeMax*frac)-8} y={H3-py3+10} fill="#475569" fontSize="7.5">{(vbeMax*frac).toFixed(2)}V</text>
-                      </g>
-                    ))}
-                    {[0.25,0.5,0.75,1.0].map(frac => (
-                      <g key={`ibg${frac}`}>
-                        <line x1={px3} y1={toY3(ibMax*frac)} x2={W3-15} y2={toY3(ibMax*frac)} stroke="#1e293b" strokeWidth={0.7} strokeDasharray="3 3"/>
-                        <text x={1} y={toY3(ibMax*frac)+3} fill="#475569" fontSize="7.5">{(ibMax*frac).toFixed(0)}</text>
-                      </g>
-                    ))}
-                    {/* Axes */}
-                    <line x1={px3} y1={py3} x2={px3} y2={H3-py3} stroke="#64748b" strokeWidth={1.5}/>
-                    <line x1={px3} y1={H3-py3} x2={W3-15} y2={H3-py3} stroke="#64748b" strokeWidth={1.5}/>
-                    <text x={1} y={py3+6} fill="#fbbf24" fontSize="8.5" fontWeight="700">Ib (µA)</text>
-                    <text x={W3-60} y={H3-py3+11} fill="#fbbf24" fontSize="8.5" fontWeight="700">Vbe (V)</text>
-                    {/* Vbe knee annotation */}
-                    <line x1={toX3(vbeKnee)} y1={py3} x2={toX3(vbeKnee)} y2={H3-py3} stroke="#334155" strokeWidth={1} strokeDasharray="3 2"/>
-                    <text x={toX3(vbeKnee)-2} y={py3+7} fill="#64748b" fontSize="7.5">Vbe(ON)≈0.65V</text>
-                    {/* Ib vs Vbe curve */}
-                    <path d={pts3.join(' ')} fill="none" stroke="#fbbf24" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round"/>
-                    {/* Q-point */}
-                    <circle cx={qX3} cy={qY3} r="8" fill="none" stroke="#fbbf24" strokeWidth={1.2} opacity={0.3}>
-                      <animate attributeName="r" values="4;10;4" dur="2s" repeatCount="indefinite"/>
-                      <animate attributeName="opacity" values="0.3;0.07;0.3" dur="2s" repeatCount="indefinite"/>
-                    </circle>
-                    <circle cx={qX3} cy={qY3} r="5" fill="#fbbf24" stroke="#fff" strokeWidth={1.5}/>
-                    <text x={qX3+8} y={qY3-4} fill="#fbbf24" fontSize="9" fontWeight="800">
-                      Q: Vbe≈{vbeQ.toFixed(3)}V, Ib={ibQ.toFixed(1)}µA
-                    </text>
-                    <line x1={qX3} y1={qY3} x2={qX3} y2={H3-py3} stroke="#fbbf24" strokeWidth={0.8} strokeDasharray="3 2" opacity={0.5}/>
-                    <line x1={px3} y1={qY3} x2={qX3} y2={qY3} stroke="#fbbf24" strokeWidth={0.8} strokeDasharray="3 2" opacity={0.5}/>
-                  </svg>
-                );
-              })()}
-            </div>
+            )}
 
             {/* Practical 2 Sinewave Input vs Output Concept Explanation Banner */}
             {selectedPracticalNo === 2 && (
@@ -2494,13 +3554,26 @@ Generated by EJ-SSPI Virtual Electronics Laboratory Simulator
             )}
 
             {/* Live Metrics Summary Bar */}
-            <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px' }}>
-              <span>⚡ VCEQ: <strong style={{ color: 'var(--accent-cyan)' }}>{metrics.vCeq}V</strong></span>
-              <span>⚡ ICQ: <strong style={{ color: 'var(--accent-amber)' }}>{metrics.iCqMa}mA</strong></span>
-              <span>⚡ IBQ: <strong style={{ color: '#fbbf24' }}>{((metrics.iCqMa/(params.beta||100))*1000).toFixed(1)}µA</strong></span>
-              <span>⚡ Gain Av: <strong style={{ color: 'var(--accent-cyan)' }}>{metrics.voltageGain}×</strong></span>
-              <span>⚡ η: <strong style={{ color: 'var(--accent-emerald)' }}>{metrics.efficiency}%</strong></span>
-              <span>⚡ THD: <strong style={{ color: 'var(--accent-rose)' }}>{metrics.thdPercent}%</strong></span>
+            <div style={{ background: 'var(--bg-card)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px' }}>
+              {selectedPracticalNo === 4 ? (
+                <>
+                  <span>⚡ Peak Supply Vpeak: <strong style={{ color: '#38bdf8' }}>{currentP4ObsRow.vPeak} V</strong></span>
+                  <span>⏱️ Rise Time tr: <strong style={{ color: '#ec4899' }}>{currentP4ObsRow.riseTimeUs} µs</strong></span>
+                  <span>📈 (dv/dt)max: <strong style={{ color: '#fbbf24' }}>{currentP4ObsRow.dvDtVoltsPerUs} V/µs</strong></span>
+                  <span>💥 Idisch(pk): <strong style={{ color: '#f43f5e' }}>{currentP4ObsRow.iDischargePeakA} A</strong></span>
+                  <span>⏱️ τdis = R·C: <strong style={{ color: '#10b981' }}>{currentP4ObsRow.tauDischargeUs} µs</strong></span>
+                  <span>🔋 Stored Energy: <strong style={{ color: '#c084fc' }}>{currentP4ObsRow.energyStoredMilliJoules} mJ</strong></span>
+                </>
+              ) : (
+                <>
+                  <span>⚡ VCEQ: <strong style={{ color: 'var(--accent-cyan)' }}>{metrics.vCeq}V</strong></span>
+                  <span>⚡ ICQ: <strong style={{ color: 'var(--accent-amber)' }}>{metrics.iCqMa}mA</strong></span>
+                  <span>⚡ IBQ: <strong style={{ color: '#fbbf24' }}>{((metrics.iCqMa/(params.beta||100))*1000).toFixed(1)}µA</strong></span>
+                  <span>⚡ Gain Av: <strong style={{ color: 'var(--accent-cyan)' }}>{metrics.voltageGain}×</strong></span>
+                  <span>⚡ η: <strong style={{ color: 'var(--accent-emerald)' }}>{metrics.efficiency}%</strong></span>
+                  <span>⚡ THD: <strong style={{ color: 'var(--accent-rose)' }}>{metrics.thdPercent}%</strong></span>
+                </>
+              )}
             </div>
           </div>
         )}

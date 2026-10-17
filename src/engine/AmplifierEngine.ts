@@ -560,6 +560,230 @@ export function generateBjtOutputCharacteristics(
   return curves;
 }
 
+export interface MsbtePractical4Row {
+  srNo: number;
+  vs: number; // Variable Supply Voltage Vs (V)
+  vPeak: number; // Peak Supply / Blocking Voltage Vpeak (V)
+  riseTimeUs: number; // 10% to 90% Voltage Rise Time tr = 2.2 * (RL + R) * C (us)
+  tauChargeUs: number; // Charging Time Constant tau = (RL + R) * C (us)
+  tauDischargeUs: number; // Discharge Time Constant tau_dis = R * C (us)
+  diDtMaxAmpsPerUs: number; // Peak Rate of Rise of Discharge Current di/dt (A/us)
+  rSnubber: number; // Snubber Resistor R (Ohms)
+  cSnubberUf: number; // Snubber Capacitor C (uF)
+  rLoad: number; // Load Resistance RL (Ohms)
+  dvDtVoltsPerUs: number; // Max dv/dt limited by snubber (V/us)
+  iDischargePeakA: number; // Peak Snubber Discharge Current through SCR (A)
+  vAk: number; // Active SCR Anode-Cathode Voltage (V)
+  vLoad: number; // Load Voltage VL (V)
+  iLoadA: number; // Load Current IL (A)
+  vCapacitor: number; // Voltage across Snubber Capacitor (V)
+  vResistor: number; // Voltage across Snubber Resistor (V)
+  iSupplyA: number; // Total Supply Current (A)
+  powerLoadWatts: number; // Load Power (W)
+  energyStoredMilliJoules: number; // Stored Energy E = 1/2 C Vs^2 (mJ)
+  switchClosed: boolean;
+  scrOn: boolean;
+}
+
+export function calculateMsbtePractical4Row(
+  srNo: number,
+  vs: number,
+  rSnubber: number = 22,
+  cSnubberUf: number = 0.47,
+  rLoad: number = 50,
+  switchClosed: boolean = true,
+  scrOn: boolean = true
+): MsbtePractical4Row {
+  const vPeak = Number(vs.toFixed(1));
+  const totalR = rLoad + rSnubber;
+  const tauChargeUs = Number((totalR * cSnubberUf).toFixed(2)); // in us
+  const tauDischargeUs = Number((rSnubber * cSnubberUf).toFixed(2)); // in us
+  const riseTimeUs = Number((2.2 * totalR * cSnubberUf).toFixed(2)); // 10% to 90% rise time in us
+
+  if (!switchClosed) {
+    return {
+      srNo,
+      vs: vPeak,
+      vPeak,
+      riseTimeUs: 0,
+      tauChargeUs: 0,
+      tauDischargeUs: 0,
+      diDtMaxAmpsPerUs: 0,
+      rSnubber,
+      cSnubberUf,
+      rLoad,
+      dvDtVoltsPerUs: 0,
+      iDischargePeakA: 0,
+      vAk: 0,
+      vLoad: 0,
+      iLoadA: 0,
+      vCapacitor: 0,
+      vResistor: 0,
+      iSupplyA: 0,
+      powerLoadWatts: 0,
+      energyStoredMilliJoules: 0,
+      switchClosed: false,
+      scrOn: false,
+    };
+  }
+
+  const cFarads = cSnubberUf * 1e-6;
+  const vFwdDrop = 1.2; // SCR forward voltage drop in Volts
+  const energyMilliJoules = Number((0.5 * cFarads * vs * vs * 1000).toFixed(3));
+
+  // dv/dt = 0.632 * Vs / ((RL + R) * C) in V/us
+  const dvDt = tauChargeUs > 0 ? Number(((0.632 * vs) / tauChargeUs).toFixed(2)) : 999;
+
+  // Peak discharge current when SCR triggers ON: (Vs - VF) / R_snubber
+  const iDischargePeak = rSnubber > 0 ? Number((vs / rSnubber).toFixed(2)) : 0;
+  const diDtMax = tauDischargeUs > 0 ? Number((iDischargePeak / tauDischargeUs).toFixed(2)) : 0;
+
+  if (scrOn) {
+    // SCR is conducting
+    const vAk = Number(Math.min(vs, vFwdDrop).toFixed(2));
+    const vLoad = Number(Math.max(0, vs - vAk).toFixed(2));
+    const iLoad = Number((vLoad / rLoad).toFixed(2));
+    const pLoad = Number((vLoad * iLoad).toFixed(2));
+    const vCap = 0; // Discharged
+    const vRes = 0; // Discharged steady-state
+    const iSupply = iLoad;
+
+    return {
+      srNo,
+      vs: vPeak,
+      vPeak,
+      riseTimeUs,
+      tauChargeUs,
+      tauDischargeUs,
+      diDtMaxAmpsPerUs: diDtMax,
+      rSnubber,
+      cSnubberUf,
+      rLoad,
+      dvDtVoltsPerUs: dvDt,
+      iDischargePeakA: iDischargePeak,
+      vAk,
+      vLoad,
+      iLoadA: iLoad,
+      vCapacitor: vCap,
+      vResistor: vRes,
+      iSupplyA: iSupply,
+      powerLoadWatts: pLoad,
+      energyStoredMilliJoules: energyMilliJoules,
+      switchClosed: true,
+      scrOn: true,
+    };
+  } else {
+    // SCR is OFF (blocking forward voltage)
+    const vAk = Number(vs.toFixed(2));
+    const vLoad = 0;
+    const iLoad = 0;
+    const vCap = Number(vs.toFixed(2));
+    const vRes = 0;
+    const iSupply = 0;
+
+    return {
+      srNo,
+      vs: vPeak,
+      vPeak,
+      riseTimeUs,
+      tauChargeUs,
+      tauDischargeUs,
+      diDtMaxAmpsPerUs: diDtMax,
+      rSnubber,
+      cSnubberUf,
+      rLoad,
+      dvDtVoltsPerUs: dvDt,
+      iDischargePeakA: iDischargePeak,
+      vAk,
+      vLoad,
+      iLoadA: iLoad,
+      vCapacitor: vCap,
+      vResistor: vRes,
+      iSupplyA: iSupply,
+      powerLoadWatts: 0,
+      energyStoredMilliJoules: energyMilliJoules,
+      switchClosed: true,
+      scrOn: false,
+    };
+  }
+}
+
+export interface SnubberWaveformPoint {
+  timeUs: number; // time in microseconds
+  vs: number; // Supply Voltage
+  vAk: number; // SCR Anode-Cathode Voltage
+  vCap: number; // Capacitor Voltage
+  iDischarge: number; // Discharge current through R and SCR
+  vLoad: number; // Load voltage
+  iLoad: number; // Load current
+}
+
+export function generateSnubberWaveforms(
+  vs: number,
+  rSnubber: number,
+  cSnubberUf: number,
+  rLoad: number,
+  scrOn: boolean,
+  numPoints: number = 200,
+  timeOffset: number = 0
+): SnubberWaveformPoint[] {
+  const points: SnubberWaveformPoint[] = [];
+  const tauChargeUs = Math.max(0.1, (rLoad + rSnubber) * cSnubberUf);
+  const tauDischargeUs = Math.max(0.1, rSnubber * cSnubberUf);
+  const maxTimeUs = 200;
+
+  for (let i = 0; i < numPoints; i++) {
+    const t = (i / numPoints) * maxTimeUs;
+    const oscT = (t + (timeOffset % 50)) % maxTimeUs;
+
+    // Simulation: Periodically toggle or show switching transient
+    const triggerTimeUs = 50; // SCR turn on event at 50 us
+    let vAk = vs;
+    let vCap = vs;
+    let iDischarge = 0;
+    let vLoad = 0;
+    let iLoad = 0;
+
+    if (!scrOn) {
+      // SCR permanently blocking with snubber charging transient at t=0
+      vCap = vs * (1 - Math.exp(-oscT / tauChargeUs));
+      vAk = vCap;
+      vLoad = vs * Math.exp(-oscT / tauChargeUs);
+      iLoad = vLoad / rLoad;
+      iDischarge = 0;
+    } else {
+      if (oscT < triggerTimeUs) {
+        // Before trigger: Switch closed, SCR OFF, capacitor charged to Vs
+        vCap = vs * (1 - Math.exp(-oscT / tauChargeUs));
+        vAk = vCap;
+        vLoad = 0.05 * vs;
+        iLoad = vLoad / rLoad;
+        iDischarge = 0;
+      } else {
+        // After trigger: SCR fires ON, capacitor discharges through R
+        const dt = oscT - triggerTimeUs;
+        vAk = 1.2 + (vs - 1.2) * Math.exp(-dt / (0.1 * tauDischargeUs)); // rapid collapse to 1.2V
+        vCap = vs * Math.exp(-dt / tauDischargeUs); // RC exponential discharge
+        iDischarge = (vs / rSnubber) * Math.exp(-dt / tauDischargeUs); // peak discharge current pulse
+        vLoad = Math.max(0, vs - 1.2) * (1 - Math.exp(-dt / 0.5));
+        iLoad = vLoad / rLoad;
+      }
+    }
+
+    points.push({
+      timeUs: Number(t.toFixed(1)),
+      vs,
+      vAk: Number(vAk.toFixed(2)),
+      vCap: Number(vCap.toFixed(2)),
+      iDischarge: Number(iDischarge.toFixed(2)),
+      vLoad: Number(vLoad.toFixed(2)),
+      iLoad: Number(iLoad.toFixed(2)),
+    });
+  }
+
+  return points;
+}
+
 export const generateAmplifierWaveform = (
   ampType: NodeType,
   numPoints: number = 200,

@@ -23,6 +23,8 @@ export const GateSandboxCard: React.FC<Props> = ({ initialGate = 'AND' }) => {
     }
   };
 
+  
+
   const output = calculateOutput(selectedGate, inputA, inputB);
   const isSingleInput = selectedGate === 'NOT';
 
