@@ -19,6 +19,7 @@ import { ExamNotesHome } from './components/examNotes/ExamNotesHome';
 import { PracticeSection } from './components/examNotes/PracticeSection';
 import { UploadedNotesManager } from './components/examNotes/UploadedNotesManager';
 import { PLCSimulator } from './components/plc/PLCSimulator';
+import { AICircuitTutor } from './components/aiTutor/AICircuitTutor';
 import type { UserNote } from './types/examNotes';
 
 export const App: React.FC = () => {
@@ -623,6 +624,7 @@ export const App: React.FC = () => {
         onOpenOscilloscopePanel={() => setIsOscilloscopeModalOpen(true)}
         onOpenAPELab={() => setIsWaveformOpen(true)}
         onOpenExamNotes={() => setActiveTab('exam-notes')}
+        onOpenAITutor={() => {}}
         activeTab={activeTab}
       />
 
@@ -1174,6 +1176,9 @@ export const App: React.FC = () => {
           onClose={() => setIsAPELabOpen(false)}
         />
       ) */}
+
+      {/* AI Circuit Tutor - Floating Chat with Live Simulator */}
+      <AICircuitTutor />
 
       {/* Floating Toast Notifications */}
       <ToastContainer toasts={toasts} onDismiss={removeToast} />

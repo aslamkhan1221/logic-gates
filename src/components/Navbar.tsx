@@ -20,6 +20,7 @@ import {
   Volume2,
   VolumeX,
   Tv,
+  Bot,
 } from 'lucide-react';
 import { PRESET_CIRCUITS } from '../engine/Presets';
 
@@ -54,6 +55,7 @@ interface NavbarProps {
   onOpenOscilloscopePanel?: () => void;
   onOpenAPELab?: () => void;
   onOpenExamNotes?: () => void;
+  onOpenAITutor?: () => void;
   activeTab?: string;
 }
 
@@ -88,6 +90,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenOscilloscopePanel,
   onOpenAPELab,
   onOpenExamNotes,
+  onOpenAITutor,
   activeTab,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -339,6 +342,31 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>Exam Notes ⭐</span>
           </button>
         )}
+
+        {/* 🤖 AI Circuit Tutor Button */}
+        <button
+          onClick={onOpenAITutor}
+          title="Open AI Circuit Tutor - Chat, Voice, Live Circuit Builder"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            padding: '4px 10px',
+            borderRadius: '8px',
+            border: '1px solid #38bdf8',
+            background: 'linear-gradient(135deg, rgba(14,165,233,0.25) 0%, rgba(56,189,248,0.15) 100%)',
+            color: '#38bdf8',
+            fontSize: '0.74rem',
+            fontWeight: 800,
+            cursor: 'pointer',
+            boxShadow: '0 0 12px rgba(14,165,233,0.3)',
+            whiteSpace: 'nowrap',
+            letterSpacing: '0.01em',
+          }}
+        >
+          <Bot size={13} />
+          <span>AI Tutor 🤖</span>
+        </button>
 
         {/* DSO / CRO Hardware Panel Button - icon only */}
         <button

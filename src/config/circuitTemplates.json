@@ -1,0 +1,483 @@
+{
+  "templates": [
+    {
+      "name": "Simple DC Circuit (Battery + Resistor)",
+      "keywords": ["ohm law", "simple circuit", "battery resistor", "dc circuit", "find current", "voltage divider"],
+      "components": [
+        { "id": "BAT1", "type": "DC_SUPPLY", "label": "Battery", "state": { "voltageDc": 12 } },
+        { "id": "R1", "type": "RESISTOR", "label": "Resistor", "state": { "resistance": 1000 } }
+      ],
+      "connections": [
+        { "fromNodeId": "BAT1", "fromPortId": "out_pos", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "BAT1", "toPortId": "out_neg" }
+      ],
+      "description": "Basic DC circuit for Ohm's Law calculations"
+    },
+    {
+      "name": "Series Resistors",
+      "keywords": ["series resistor", "series circuit", "resistors in series"],
+      "components": [
+        { "id": "BAT1", "type": "DC_SUPPLY", "label": "Battery", "state": { "voltageDc": 12 } },
+        { "id": "R1", "type": "RESISTOR", "label": "R1", "state": { "resistance": 100 } },
+        { "id": "R2", "type": "RESISTOR", "label": "R2", "state": { "resistance": 200 } },
+        { "id": "R3", "type": "RESISTOR", "label": "R3", "state": { "resistance": 300 } }
+      ],
+      "connections": [
+        { "fromNodeId": "BAT1", "fromPortId": "out_pos", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "R2", "toPortId": "in_0" },
+        { "fromNodeId": "R2", "fromPortId": "out_0", "toNodeId": "R3", "toPortId": "in_0" },
+        { "fromNodeId": "R3", "fromPortId": "out_0", "toNodeId": "BAT1", "toPortId": "out_neg" }
+      ],
+      "description": "Three resistors in series with battery"
+    },
+    {
+      "name": "Parallel Resistors",
+      "keywords": ["parallel resistor", "parallel circuit", "resistors in parallel"],
+      "components": [
+        { "id": "BAT1", "type": "DC_SUPPLY", "label": "Battery", "state": { "voltageDc": 12 } },
+        { "id": "R1", "type": "RESISTOR", "label": "R1", "state": { "resistance": 100 } },
+        { "id": "R2", "type": "RESISTOR", "label": "R2", "state": { "resistance": 200 } },
+        { "id": "R3", "type": "RESISTOR", "label": "R3", "state": { "resistance": 300 } }
+      ],
+      "connections": [
+        { "fromNodeId": "BAT1", "fromPortId": "out_pos", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "BAT1", "fromPortId": "out_pos", "toNodeId": "R2", "toPortId": "in_0" },
+        { "fromNodeId": "BAT1", "fromPortId": "out_pos", "toNodeId": "R3", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "BAT1", "toPortId": "out_neg" },
+        { "fromNodeId": "R2", "fromPortId": "out_0", "toNodeId": "BAT1", "toPortId": "out_neg" },
+        { "fromNodeId": "R3", "fromPortId": "out_0", "toNodeId": "BAT1", "toPortId": "out_neg" }
+      ],
+      "description": "Three resistors in parallel with battery"
+    },
+    {
+      "name": "Voltage Divider",
+      "keywords": ["voltage divider", "potentiometer", "divide voltage"],
+      "components": [
+        { "id": "BAT1", "type": "DC_SUPPLY", "label": "Vin", "state": { "voltageDc": 12 } },
+        { "id": "R1", "type": "RESISTOR", "label": "R1 (top)", "state": { "resistance": 1000 } },
+        { "id": "R2", "type": "RESISTOR", "label": "R2 (bottom)", "state": { "resistance": 2000 } }
+      ],
+      "connections": [
+        { "fromNodeId": "BAT1", "fromPortId": "out_pos", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "R2", "toPortId": "in_0" },
+        { "fromNodeId": "R2", "fromPortId": "out_0", "toNodeId": "BAT1", "toPortId": "out_neg" }
+      ],
+      "description": "Voltage divider - Vout at R1-R2 junction = Vin * R2/(R1+R2)"
+    },
+    {
+      "name": "Half Wave Rectifier",
+      "keywords": ["half wave rectifier", "halfwave", "single diode rectifier"],
+      "components": [
+        { "id": "AC1", "type": "AC_SUPPLY", "label": "AC Source", "state": { "voltageAcRms": 12, "frequency": 50 } },
+        { "id": "D1", "type": "DIODE", "label": "D1 (1N4007)" },
+        { "id": "R1", "type": "RESISTOR", "label": "Load", "state": { "resistance": 1000 } }
+      ],
+      "connections": [
+        { "fromNodeId": "AC1", "fromPortId": "out_live", "toNodeId": "D1", "toPortId": "in_0" },
+        { "fromNodeId": "D1", "fromPortId": "out_0", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "AC1", "toPortId": "out_neutral" }
+      ],
+      "description": "Half wave rectifier - only positive half cycles pass through diode to load"
+    },
+    {
+      "name": "Full Wave Center-Tapped Rectifier",
+      "keywords": ["center tap rectifier", "full wave center tapped", "center tapped transformer"],
+      "components": [
+        { "id": "AC1", "type": "AC_SUPPLY", "label": "AC Center-Tapped", "state": { "voltageAcRms": 12, "frequency": 50 } },
+        { "id": "D1", "type": "DIODE", "label": "D1" },
+        { "id": "D2", "type": "DIODE", "label": "D2" },
+        { "id": "R1", "type": "RESISTOR", "label": "Load", "state": { "resistance": 1000 } }
+      ],
+      "connections": [
+        { "fromNodeId": "AC1", "fromPortId": "out_live", "toNodeId": "D1", "toPortId": "in_0" },
+        { "fromNodeId": "AC1", "fromPortId": "out_neutral", "toNodeId": "D2", "toPortId": "in_0" },
+        { "fromNodeId": "D1", "fromPortId": "out_0", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "D2", "fromPortId": "out_0", "toNodeId": "R1", "toPortId": "in_0" }
+      ],
+      "description": "Full wave rectifier using center-tapped transformer and two diodes"
+    },
+    {
+      "name": "Full Wave Bridge Rectifier",
+      "keywords": ["bridge rectifier", "full wave bridge", "4 diode rectifier", "bridge"],
+      "components": [
+        { "id": "AC1", "type": "AC_SUPPLY", "label": "AC Source", "state": { "voltageAcRms": 12, "frequency": 50 } },
+        { "id": "D1", "type": "DIODE", "label": "D1" },
+        { "id": "D2", "type": "DIODE", "label": "D2" },
+        { "id": "D3", "type": "DIODE", "label": "D3" },
+        { "id": "D4", "type": "DIODE", "label": "D4" },
+        { "id": "R1", "type": "RESISTOR", "label": "Load", "state": { "resistance": 1000 } }
+      ],
+      "connections": [
+        { "fromNodeId": "AC1", "fromPortId": "out_live", "toNodeId": "D1", "toPortId": "in_0" },
+        { "fromNodeId": "AC1", "fromPortId": "out_live", "toNodeId": "D3", "toPortId": "in_0" },
+        { "fromNodeId": "AC1", "fromPortId": "out_neutral", "toNodeId": "D2", "toPortId": "in_0" },
+        { "fromNodeId": "AC1", "fromPortId": "out_neutral", "toNodeId": "D4", "toPortId": "in_0" },
+        { "fromNodeId": "D1", "fromPortId": "out_0", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "D2", "fromPortId": "out_0", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "D3", "fromPortId": "out_0", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "D4", "fromPortId": "out_0", "toNodeId": "R1", "toPortId": "in_0" }
+      ],
+      "description": "Bridge rectifier - 4 diodes convert both half cycles to DC"
+    },
+    {
+      "name": "Bridge Rectifier with Capacitor Filter",
+      "keywords": ["bridge rectifier filter", "capacitor filter", "smoothing capacitor", "rectifier with filter"],
+      "components": [
+        { "id": "AC1", "type": "AC_SUPPLY", "label": "AC Source", "state": { "voltageAcRms": 12, "frequency": 50 } },
+        { "id": "D1", "type": "DIODE", "label": "D1" },
+        { "id": "D2", "type": "DIODE", "label": "D2" },
+        { "id": "D3", "type": "DIODE", "label": "D3" },
+        { "id": "D4", "type": "DIODE", "label": "D4" },
+        { "id": "C1", "type": "CAPACITOR", "label": "Filter Cap", "state": { "capacitance": 1000 } },
+        { "id": "R1", "type": "RESISTOR", "label": "Load", "state": { "resistance": 1000 } }
+      ],
+      "connections": [
+        { "fromNodeId": "AC1", "fromPortId": "out_live", "toNodeId": "D1", "toPortId": "in_0" },
+        { "fromNodeId": "AC1", "fromPortId": "out_live", "toNodeId": "D3", "toPortId": "in_0" },
+        { "fromNodeId": "AC1", "fromPortId": "out_neutral", "toNodeId": "D2", "toPortId": "in_0" },
+        { "fromNodeId": "AC1", "fromPortId": "out_neutral", "toNodeId": "D4", "toPortId": "in_0" },
+        { "fromNodeId": "D1", "fromPortId": "out_0", "toNodeId": "C1", "toPortId": "in_0" },
+        { "fromNodeId": "D2", "fromPortId": "out_0", "toNodeId": "C1", "toPortId": "in_0" },
+        { "fromNodeId": "D3", "fromPortId": "out_0", "toNodeId": "C1", "toPortId": "in_0" },
+        { "fromNodeId": "D4", "fromPortId": "out_0", "toNodeId": "C1", "toPortId": "in_0" },
+        { "fromNodeId": "C1", "fromPortId": "out_0", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "AC1", "toPortId": "out_neutral" }
+      ],
+      "description": "Bridge rectifier with reservoir capacitor for smoothing"
+    },
+    {
+      "name": "RC Low Pass Filter",
+      "keywords": ["low pass filter", "rc filter", "rc low pass", "high frequency block"],
+      "components": [
+        { "id": "AC1", "type": "AC_SUPPLY", "label": "Signal In", "state": { "voltageAcRms": 5, "frequency": 1000 } },
+        { "id": "R1", "type": "RESISTOR", "label": "R", "state": { "resistance": 1000 } },
+        { "id": "C1", "type": "CAPACITOR", "label": "C", "state": { "capacitance": 1 } }
+      ],
+      "connections": [
+        { "fromNodeId": "AC1", "fromPortId": "out_live", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "C1", "toPortId": "in_0" },
+        { "fromNodeId": "C1", "fromPortId": "out_0", "toNodeId": "AC1", "toPortId": "out_neutral" }
+      ],
+      "description": "RC low pass filter - fc = 1/(2πRC). Passes low frequencies, blocks high"
+    },
+    {
+      "name": "RC High Pass Filter",
+      "keywords": ["high pass filter", "rc high pass", "dc block", "coupling capacitor"],
+      "components": [
+        { "id": "AC1", "type": "AC_SUPPLY", "label": "Signal In", "state": { "voltageAcRms": 5, "frequency": 1000 } },
+        { "id": "C1", "type": "CAPACITOR", "label": "C", "state": { "capacitance": 1 } },
+        { "id": "R1", "type": "RESISTOR", "label": "R", "state": { "resistance": 1000 } }
+      ],
+      "connections": [
+        { "fromNodeId": "AC1", "fromPortId": "out_live", "toNodeId": "C1", "toPortId": "in_0" },
+        { "fromNodeId": "C1", "fromPortId": "out_0", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "AC1", "toPortId": "out_neutral" }
+      ],
+      "description": "RC high pass filter - fc = 1/(2πRC). Blocks DC, passes high frequencies"
+    },
+    {
+      "name": "Positive Clipper",
+      "keywords": ["positive clipper", "clipper circuit", "diode clipper"],
+      "components": [
+        { "id": "AC1", "type": "AC_SUPPLY", "label": "Signal In", "state": { "voltageAcRms": 5, "frequency": 1000 } },
+        { "id": "R1", "type": "RESISTOR", "label": "Series R", "state": { "resistance": 1000 } },
+        { "id": "D1", "type": "DIODE", "label": "Shunt Diode" }
+      ],
+      "connections": [
+        { "fromNodeId": "AC1", "fromPortId": "out_live", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "D1", "toPortId": "in_0" },
+        { "fromNodeId": "D1", "fromPortId": "out_0", "toNodeId": "AC1", "toPortId": "out_neutral" }
+      ],
+      "description": "Positive clipper - clips positive half cycles above diode forward voltage"
+    },
+    {
+      "name": "Zener Voltage Regulator",
+      "keywords": ["zener regulator", "zener diode regulator", "voltage regulator zener"],
+      "components": [
+        { "id": "DC1", "type": "DC_SUPPLY", "label": "Unregulated In", "state": { "voltageDc": 12 } },
+        { "id": "R1", "type": "RESISTOR", "label": "Series R", "state": { "resistance": 100 } },
+        { "id": "Z1", "type": "ZENER_DIODE", "label": "Zener", "state": { "vZener": 5.1 } }
+      ],
+      "connections": [
+        { "fromNodeId": "DC1", "fromPortId": "out_pos", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "Z1", "toPortId": "in_0" },
+        { "fromNodeId": "Z1", "fromPortId": "out_0", "toNodeId": "DC1", "toPortId": "out_neg" }
+      ],
+      "description": "Zener regulator - maintains constant voltage across zener despite input variations"
+    },
+    {
+      "name": "BJT Common Emitter Amplifier",
+      "keywords": ["common emitter", "bjt amplifier", "npn amplifier", "transistor amplifier", "ce amplifier"],
+      "components": [
+        { "id": "DC1", "type": "DC_SUPPLY", "label": "VCC", "state": { "voltageDc": 12 } },
+        { "id": "FG1", "type": "FUNCTION_GEN", "label": "AC Input", "state": { "waveType": "sine", "frequency": 1000, "amplitude": 0.1 } },
+        { "id": "R1", "type": "RESISTOR", "label": "R1 (bias)", "state": { "resistance": 100000 } },
+        { "id": "R2", "type": "RESISTOR", "label": "R2 (bias)", "state": { "resistance": 10000 } },
+        { "id": "RC", "type": "RESISTOR", "label": "RC (collector)", "state": { "resistance": 2000 } },
+        { "id": "RE", "type": "RESISTOR", "label": "RE (emitter)", "state": { "resistance": 1000 } },
+        { "id": "C1", "type": "CAPACITOR", "label": "Input Coupling", "state": { "capacitance": 10 } },
+        { "id": "C2", "type": "CAPACITOR", "label": "Output Coupling", "state": { "capacitance": 10 } },
+        { "id": "Q1", "type": "NPN_BJT", "label": "BC547" }
+      ],
+      "connections": [
+        { "fromNodeId": "DC1", "fromPortId": "out_pos", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "R2", "toPortId": "in_0" },
+        { "fromNodeId": "R2", "fromPortId": "out_0", "toNodeId": "DC1", "toPortId": "out_neg" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "Q1", "toPortId": "in_b" },
+        { "fromNodeId": "DC1", "fromPortId": "out_pos", "toNodeId": "RC", "toPortId": "in_0" },
+        { "fromNodeId": "RC", "fromPortId": "out_0", "toNodeId": "Q1", "toPortId": "in_c" },
+        { "fromNodeId": "Q1", "fromPortId": "out_e", "toNodeId": "RE", "toPortId": "in_0" },
+        { "fromNodeId": "RE", "fromPortId": "out_0", "toNodeId": "DC1", "toPortId": "out_neg" },
+        { "fromNodeId": "FG1", "fromPortId": "out_sig", "toNodeId": "C1", "toPortId": "in_0" },
+        { "fromNodeId": "C1", "fromPortId": "out_0", "toNodeId": "Q1", "toPortId": "in_b" }
+      ],
+      "description": "Common emitter amplifier with voltage divider bias - inverts and amplifies signal"
+    },
+    {
+      "name": "Op-Amp Inverting Amplifier",
+      "keywords": ["inverting amplifier", "opamp inverting", "op amp inverting", "inverting opamp"],
+      "components": [
+        { "id": "DC1", "type": "DC_SUPPLY", "label": "VCC+", "state": { "voltageDc": 12 } },
+        { "id": "DC2", "type": "DC_SUPPLY", "label": "VCC-", "state": { "voltageDc": -12 } },
+        { "id": "FG1", "type": "FUNCTION_GEN", "label": "Vin", "state": { "waveType": "sine", "frequency": 1000, "amplitude": 1 } },
+        { "id": "R1", "type": "RESISTOR", "label": "Rin", "state": { "resistance": 1000 } },
+        { "id": "R2", "type": "RESISTOR", "label": "Rf", "state": { "resistance": 10000 } },
+        { "id": "OP1", "type": "OP_AMP", "label": "LM741" }
+      ],
+      "connections": [
+        { "fromNodeId": "DC1", "fromPortId": "out_pos", "toNodeId": "OP1", "toPortId": "in_pos" },
+        { "fromNodeId": "DC2", "fromPortId": "out_pos", "toNodeId": "OP1", "toPortId": "in_neg" },
+        { "fromNodeId": "FG1", "fromPortId": "out_sig", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "OP1", "toPortId": "in_neg" },
+        { "fromNodeId": "OP1", "fromPortId": "out_0", "toNodeId": "R2", "toPortId": "in_0" },
+        { "fromNodeId": "R2", "fromPortId": "out_0", "toNodeId": "OP1", "toPortId": "in_neg" }
+      ],
+      "description": "Inverting amplifier - Gain = -Rf/Rin = -10. Output inverted relative to input"
+    },
+    {
+      "name": "Op-Amp Non-Inverting Amplifier",
+      "keywords": ["non inverting amplifier", "opamp non inverting", "non inverting opamp", "buffer amplifier"],
+      "components": [
+        { "id": "DC1", "type": "DC_SUPPLY", "label": "VCC+", "state": { "voltageDc": 12 } },
+        { "id": "DC2", "type": "DC_SUPPLY", "label": "VCC-", "state": { "voltageDc": -12 } },
+        { "id": "FG1", "type": "FUNCTION_GEN", "label": "Vin", "state": { "waveType": "sine", "frequency": 1000, "amplitude": 1 } },
+        { "id": "R1", "type": "RESISTOR", "label": "R1", "state": { "resistance": 1000 } },
+        { "id": "R2", "type": "RESISTOR", "label": "R2", "state": { "resistance": 9000 } },
+        { "id": "OP1", "type": "OP_AMP", "label": "LM741" }
+      ],
+      "connections": [
+        { "fromNodeId": "DC1", "fromPortId": "out_pos", "toNodeId": "OP1", "toPortId": "in_pos" },
+        { "fromNodeId": "DC2", "fromPortId": "out_pos", "toNodeId": "OP1", "toPortId": "in_neg" },
+        { "fromNodeId": "FG1", "fromPortId": "out_sig", "toNodeId": "OP1", "toPortId": "in_pos" },
+        { "fromNodeId": "OP1", "fromPortId": "out_0", "toNodeId": "R2", "toPortId": "in_0" },
+        { "fromNodeId": "R2", "fromPortId": "out_0", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "OP1", "toPortId": "in_neg" }
+      ],
+      "description": "Non-inverting amplifier - Gain = 1 + R2/R1 = 10. Output in phase with input"
+    },
+    {
+      "name": "Op-Amp Voltage Follower (Buffer)",
+      "keywords": ["voltage follower", "buffer", "unity gain", "opamp buffer"],
+      "components": [
+        { "id": "DC1", "type": "DC_SUPPLY", "label": "VCC+", "state": { "voltageDc": 12 } },
+        { "id": "DC2", "type": "DC_SUPPLY", "label": "VCC-", "state": { "voltageDc": -12 } },
+        { "id": "FG1", "type": "FUNCTION_GEN", "label": "Vin", "state": { "waveType": "sine", "frequency": 1000, "amplitude": 5 } },
+        { "id": "OP1", "type": "OP_AMP", "label": "LM741" }
+      ],
+      "connections": [
+        { "fromNodeId": "DC1", "fromPortId": "out_pos", "toNodeId": "OP1", "toPortId": "in_pos" },
+        { "fromNodeId": "DC2", "fromPortId": "out_pos", "toNodeId": "OP1", "toPortId": "in_neg" },
+        { "fromNodeId": "FG1", "fromPortId": "out_sig", "toNodeId": "OP1", "toPortId": "in_pos" },
+        { "fromNodeId": "OP1", "fromPortId": "out_0", "toNodeId": "OP1", "toPortId": "in_neg" }
+      ],
+      "description": "Voltage follower - Gain = 1. High input impedance, low output impedance"
+    },
+    {
+      "name": "555 Astable Multivibrator",
+      "keywords": ["555 astable", "555 oscillator", "555 timer astable", "square wave generator"],
+      "components": [
+        { "id": "DC1", "type": "DC_SUPPLY", "label": "VCC", "state": { "voltageDc": 5 } },
+        { "id": "R1", "type": "RESISTOR", "label": "RA", "state": { "resistance": 1000 } },
+        { "id": "R2", "type": "RESISTOR", "label": "RB", "state": { "resistance": 10000 } },
+        { "id": "C1", "type": "CAPACITOR", "label": "C", "state": { "capacitance": 1 } },
+        { "id": "IC1", "type": "TIMER_555", "label": "555" }
+      ],
+      "connections": [
+        { "fromNodeId": "DC1", "fromPortId": "out_pos", "toNodeId": "IC1", "toPortId": "in_thresh" },
+        { "fromNodeId": "DC1", "fromPortId": "out_pos", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "R2", "toPortId": "in_0" },
+        { "fromNodeId": "R2", "fromPortId": "out_0", "toNodeId": "IC1", "toPortId": "in_trig" },
+        { "fromNodeId": "IC1", "fromPortId": "out_dis", "toNodeId": "R2", "toPortId": "out_0" },
+        { "fromNodeId": "C1", "fromPortId": "in_0", "toNodeId": "IC1", "toPortId": "in_thresh" },
+        { "fromNodeId": "C1", "fromPortId": "out_0", "toNodeId": "DC1", "toPortId": "out_neg" },
+        { "fromNodeId": "IC1", "fromPortId": "out_0", "toNodeId": "DC1", "toPortId": "out_neg" }
+      ],
+      "description": "555 astable - generates continuous square wave. f = 1.44/((RA+2RB)*C)"
+    },
+    {
+      "name": "555 Monostable (One-Shot)",
+      "keywords": ["555 monostable", "555 one shot", "555 pulse generator", "monostable multivibrator"],
+      "components": [
+        { "id": "DC1", "type": "DC_SUPPLY", "label": "VCC", "state": { "voltageDc": 5 } },
+        { "id": "R1", "type": "RESISTOR", "label": "R", "state": { "resistance": 10000 } },
+        { "id": "C1", "type": "CAPACITOR", "label": "C", "state": { "capacitance": 1 } },
+        { "id": "SW1", "type": "BUTTON", "label": "Trigger" },
+        { "id": "IC1", "type": "TIMER_555", "label": "555" }
+      ],
+      "connections": [
+        { "fromNodeId": "DC1", "fromPortId": "out_pos", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "IC1", "toPortId": "in_thresh" },
+        { "fromNodeId": "C1", "fromPortId": "in_0", "toNodeId": "IC1", "toPortId": "in_thresh" },
+        { "fromNodeId": "C1", "fromPortId": "out_0", "toNodeId": "DC1", "toPortId": "out_neg" },
+        { "fromNodeId": "SW1", "fromPortId": "out_0", "toNodeId": "IC1", "toPortId": "in_trig" },
+        { "fromNodeId": "DC1", "fromPortId": "out_pos", "toNodeId": "IC1", "toPortId": "in_rst" }
+      ],
+      "description": "555 monostable - generates single pulse of width T = 1.1*R*C when triggered"
+    },
+    {
+      "name": "Half Adder",
+      "keywords": ["half adder", "1 bit adder", "half adder circuit"],
+      "components": [
+        { "id": "SW1", "type": "SWITCH", "label": "A" },
+        { "id": "SW2", "type": "SWITCH", "label": "B" },
+        { "id": "XOR1", "type": "XOR", "label": "SUM" },
+        { "id": "AND1", "type": "AND", "label": "CARRY" },
+        { "id": "LED1", "type": "LED_PROBE", "label": "Sum" },
+        { "id": "LED2", "type": "LED_PROBE", "label": "Carry" }
+      ],
+      "connections": [
+        { "fromNodeId": "SW1", "fromPortId": "out_0", "toNodeId": "XOR1", "toPortId": "in_0" },
+        { "fromNodeId": "SW2", "fromPortId": "out_0", "toNodeId": "XOR1", "toPortId": "in_1" },
+        { "fromNodeId": "SW1", "fromPortId": "out_0", "toNodeId": "AND1", "toPortId": "in_0" },
+        { "fromNodeId": "SW2", "fromPortId": "out_0", "toNodeId": "AND1", "toPortId": "in_1" },
+        { "fromNodeId": "XOR1", "fromPortId": "out_0", "toNodeId": "LED1", "toPortId": "in_0" },
+        { "fromNodeId": "AND1", "fromPortId": "out_0", "toNodeId": "LED2", "toPortId": "in_0" }
+      ],
+      "description": "Half adder - SUM = A⊕B, CARRY = A·B"
+    },
+    {
+      "name": "Full Adder",
+      "keywords": ["full adder", "1 bit full adder", "full adder circuit"],
+      "components": [
+        { "id": "SW1", "type": "SWITCH", "label": "A" },
+        { "id": "SW2", "type": "SWITCH", "label": "B" },
+        { "id": "SW3", "type": "SWITCH", "label": "Cin" },
+        { "id": "XOR1", "type": "XOR", "label": "XOR1" },
+        { "id": "XOR2", "type": "XOR", "label": "SUM" },
+        { "id": "AND1", "type": "AND", "label": "AND1" },
+        { "id": "AND2", "type": "AND", "label": "AND2" },
+        { "id": "OR1", "type": "OR", "label": "COUT" },
+        { "id": "LED1", "type": "LED_PROBE", "label": "Sum" },
+        { "id": "LED2", "type": "LED_PROBE", "label": "Cout" }
+      ],
+      "connections": [
+        { "fromNodeId": "SW1", "fromPortId": "out_0", "toNodeId": "XOR1", "toPortId": "in_0" },
+        { "fromNodeId": "SW2", "fromPortId": "out_0", "toNodeId": "XOR1", "toPortId": "in_1" },
+        { "fromNodeId": "XOR1", "fromPortId": "out_0", "toNodeId": "XOR2", "toPortId": "in_0" },
+        { "fromNodeId": "SW3", "fromPortId": "out_0", "toNodeId": "XOR2", "toPortId": "in_1" },
+        { "fromNodeId": "SW1", "fromPortId": "out_0", "toNodeId": "AND1", "toPortId": "in_0" },
+        { "fromNodeId": "SW2", "fromPortId": "out_0", "toNodeId": "AND1", "toPortId": "in_1" },
+        { "fromNodeId": "XOR1", "fromPortId": "out_0", "toNodeId": "AND2", "toPortId": "in_0" },
+        { "fromNodeId": "SW3", "fromPortId": "out_0", "toNodeId": "AND2", "toPortId": "in_1" },
+        { "fromNodeId": "AND1", "fromPortId": "out_0", "toNodeId": "OR1", "toPortId": "in_0" },
+        { "fromNodeId": "AND2", "fromPortId": "out_0", "toNodeId": "OR1", "toPortId": "in_1" },
+        { "fromNodeId": "XOR2", "fromPortId": "out_0", "toNodeId": "LED1", "toPortId": "in_0" },
+        { "fromNodeId": "OR1", "fromPortId": "out_0", "toNodeId": "LED2", "toPortId": "in_0" }
+      ],
+      "description": "Full adder - SUM = A⊕B⊕Cin, COUT = AB + Cin(A⊕B)"
+    },
+    {
+      "name": "4-Bit Binary Counter",
+      "keywords": ["4 bit counter", "binary counter", "counter circuit", "74163", "ripple counter"],
+      "components": [
+        { "id": "CLK1", "type": "CLOCK", "label": "Clock", "state": { "frequency": 1 } },
+        { "id": "DC1", "type": "CONST_HIGH", "label": "Enable" },
+        { "id": "T1", "type": "T_FLIPFLOP", "label": "Q0" },
+        { "id": "T2", "type": "T_FLIPFLOP", "label": "Q1" },
+        { "id": "T3", "type": "T_FLIPFLOP", "label": "Q2" },
+        { "id": "T4", "type": "T_FLIPFLOP", "label": "Q3" },
+        { "id": "HEX1", "type": "HEX_DISPLAY", "label": "Display" }
+      ],
+      "connections": [
+        { "fromNodeId": "DC1", "fromPortId": "out_0", "toNodeId": "T1", "toPortId": "in_t" },
+        { "fromNodeId": "DC1", "fromPortId": "out_0", "toNodeId": "T2", "toPortId": "in_t" },
+        { "fromNodeId": "DC1", "fromPortId": "out_0", "toNodeId": "T3", "toPortId": "in_t" },
+        { "fromNodeId": "DC1", "fromPortId": "out_0", "toNodeId": "T4", "toPortId": "in_t" },
+        { "fromNodeId": "CLK1", "fromPortId": "out_0", "toNodeId": "T1", "toPortId": "in_clk" },
+        { "fromNodeId": "T1", "fromPortId": "out_qbar", "toNodeId": "T2", "toPortId": "in_clk" },
+        { "fromNodeId": "T2", "fromPortId": "out_qbar", "toNodeId": "T3", "toPortId": "in_clk" },
+        { "fromNodeId": "T3", "fromPortId": "out_qbar", "toNodeId": "T4", "toPortId": "in_clk" },
+        { "fromNodeId": "T1", "fromPortId": "out_q", "toNodeId": "HEX1", "toPortId": "in_0" },
+        { "fromNodeId": "T2", "fromPortId": "out_q", "toNodeId": "HEX1", "toPortId": "in_1" },
+        { "fromNodeId": "T3", "fromPortId": "out_q", "toNodeId": "HEX1", "toPortId": "in_2" },
+        { "fromNodeId": "T4", "fromPortId": "out_q", "toNodeId": "HEX1", "toPortId": "in_3" }
+      ],
+      "description": "4-bit ripple counter - counts 0-15 on HEX display"
+    },
+    {
+      "name": "4-to-1 Multiplexer",
+      "keywords": ["4 to 1 mux", "4:1 multiplexer", "multiplexer", "mux 41", "data selector"],
+      "components": [
+        { "id": "SW1", "type": "SWITCH", "label": "I0" },
+        { "id": "SW2", "type": "SWITCH", "label": "I1" },
+        { "id": "SW3", "type": "SWITCH", "label": "I2" },
+        { "id": "SW4", "type": "SWITCH", "label": "I3" },
+        { "id": "SW5", "type": "SWITCH", "label": "S0" },
+        { "id": "SW6", "type": "SWITCH", "label": "S1" },
+        { "id": "MUX1", "type": "MUX_41", "label": "74153" },
+        { "id": "LED1", "type": "LED_PROBE", "label": "Y" }
+      ],
+      "connections": [
+        { "fromNodeId": "SW1", "fromPortId": "out_0", "toNodeId": "MUX1", "toPortId": "in_0" },
+        { "fromNodeId": "SW2", "fromPortId": "out_0", "toNodeId": "MUX1", "toPortId": "in_1" },
+        { "fromNodeId": "SW3", "fromPortId": "out_0", "toNodeId": "MUX1", "toPortId": "in_2" },
+        { "fromNodeId": "SW4", "fromPortId": "out_0", "toNodeId": "MUX1", "toPortId": "in_3" },
+        { "fromNodeId": "SW5", "fromPortId": "out_0", "toNodeId": "MUX1", "toPortId": "in_s0" },
+        { "fromNodeId": "SW6", "fromPortId": "out_0", "toNodeId": "MUX1", "toPortId": "in_s1" },
+        { "fromNodeId": "MUX1", "fromPortId": "out_0", "toNodeId": "LED1", "toPortId": "in_0" }
+      ],
+      "description": "4:1 MUX - selects one of 4 inputs based on S1,S0"
+    },
+    {
+      "name": "2-Bit Magnitude Comparator",
+      "keywords": ["2 bit comparator", "magnitude comparator", "comparator circuit", "compare binary"],
+      "components": [
+        { "id": "SW1", "type": "SWITCH", "label": "A1" },
+        { "id": "SW2", "type": "SWITCH", "label": "A0" },
+        { "id": "SW3", "type": "SWITCH", "label": "B1" },
+        { "id": "SW4", "type": "SWITCH", "label": "B0" },
+        { "id": "COMP1", "type": "COMPARATOR_2BIT", "label": "Comparator" },
+        { "id": "LED1", "type": "LED_PROBE", "label": "A>B" },
+        { "id": "LED2", "type": "LED_PROBE", "label": "A=B" },
+        { "id": "LED3", "type": "LED_PROBE", "label": "A<B" }
+      ],
+      "connections": [
+        { "fromNodeId": "SW1", "fromPortId": "out_0", "toNodeId": "COMP1", "toPortId": "in_a1" },
+        { "fromNodeId": "SW2", "fromPortId": "out_0", "toNodeId": "COMP1", "toPortId": "in_a0" },
+        { "fromNodeId": "SW3", "fromPortId": "out_0", "toNodeId": "COMP1", "toPortId": "in_b1" },
+        { "fromNodeId": "SW4", "fromPortId": "out_0", "toNodeId": "COMP1", "toPortId": "in_b0" },
+        { "fromNodeId": "COMP1", "fromPortId": "out_gt", "toNodeId": "LED1", "toPortId": "in_0" },
+        { "fromNodeId": "COMP1", "fromPortId": "out_eq", "toNodeId": "LED2", "toPortId": "in_0" },
+        { "fromNodeId": "COMP1", "fromPortId": "out_lt", "toNodeId": "LED3", "toPortId": "in_0" }
+      ],
+      "description": "2-bit comparator - compares A[1:0] vs B[1:0]"
+    },
+    {
+      "name": "Series RLC Resonant Circuit",
+      "keywords": ["rlc circuit", "resonant circuit", "series rlc", "rlc resonance", "tank circuit"],
+      "components": [
+        { "id": "AC1", "type": "AC_SUPPLY", "label": "AC Source", "state": { "voltageAcRms": 10, "frequency": 1000 } },
+        { "id": "R1", "type": "RESISTOR", "label": "R", "state": { "resistance": 100 } },
+        { "id": "L1", "type": "INDUCTOR", "label": "L", "state": { "inductance": 10 } },
+        { "id": "C1", "type": "CAPACITOR", "label": "C", "state": { "capacitance": 1 } }
+      ],
+      "connections": [
+        { "fromNodeId": "AC1", "fromPortId": "out_live", "toNodeId": "R1", "toPortId": "in_0" },
+        { "fromNodeId": "R1", "fromPortId": "out_0", "toNodeId": "L1", "toPortId": "in_0" },
+        { "fromNodeId": "L1", "fromPortId": "out_0", "toNodeId": "C1", "toPortId": "in_0" },
+        { "fromNodeId": "C1", "fromPortId": "out_0", "toNodeId": "AC1", "toPortId": "out_neutral" }
+      ],
+      "description": "Series RLC - resonant frequency fr = 1/(2π√LC). At resonance, impedance is minimum (R only)"
+    }
+  ]
+}
