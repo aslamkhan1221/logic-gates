@@ -713,6 +713,864 @@ export const COMPONENT_METADATA: ComponentMeta[] = [
     defaultInputs: 0,
     iconName: 'FileText',
   },
+
+  // Additional Inputs & Sensors
+  {
+    type: 'PWM_GEN',
+    label: 'PWM Generator',
+    category: 'inputs',
+    description: 'Pulse Width Modulation generator with adjustable frequency and duty cycle.',
+    defaultWidth: 120,
+    defaultHeight: 90,
+    defaultInputs: 0,
+    iconName: 'Activity',
+  },
+  {
+    type: 'PULSE_GEN',
+    label: 'Pulse Generator',
+    category: 'inputs',
+    description: 'Generates configurable pulse waveforms with adjustable width and period.',
+    defaultWidth: 120,
+    defaultHeight: 90,
+    defaultInputs: 0,
+    iconName: 'Activity',
+  },
+  {
+    type: 'CURRENT_SOURCE',
+    label: 'Constant Current Source',
+    category: 'inputs',
+    description: 'Ideal constant current source (0-1A).',
+    defaultWidth: 80,
+    defaultHeight: 80,
+    defaultInputs: 0,
+    iconName: 'Zap',
+  },
+  {
+    type: 'POTENTIOMETER',
+    label: 'Potentiometer',
+    category: 'inputs',
+    description: 'Variable resistor with 3 terminals (wiper adjustable 0-100%).',
+    defaultWidth: 80,
+    defaultHeight: 80,
+    defaultInputs: 0,
+    iconName: 'Sliders',
+  },
+  {
+    type: 'THERMISTOR_NTC',
+    label: 'NTC Thermistor',
+    category: 'inputs',
+    description: 'Negative Temperature Coefficient thermistor - resistance decreases with temperature.',
+    defaultWidth: 75,
+    defaultHeight: 75,
+    defaultInputs: 0,
+    iconName: 'Thermometer',
+  },
+  {
+    type: 'PHOTODIODE',
+    label: 'Photodiode',
+    category: 'inputs',
+    description: 'Light-sensitive diode generating current proportional to illumination.',
+    defaultWidth: 70,
+    defaultHeight: 70,
+    defaultInputs: 0,
+    iconName: 'Sun',
+  },
+  {
+    type: 'PHOTOTRANSISTOR',
+    label: 'Phototransistor',
+    category: 'inputs',
+    description: 'Light-activated transistor with high sensitivity.',
+    defaultWidth: 70,
+    defaultHeight: 70,
+    defaultInputs: 0,
+    iconName: 'Sun',
+  },
+  {
+    type: 'HALL_SENSOR',
+    label: 'Hall Effect Sensor',
+    category: 'inputs',
+    description: 'Magnetic field sensor outputting voltage proportional to field strength.',
+    defaultWidth: 70,
+    defaultHeight: 70,
+    defaultInputs: 0,
+    iconName: 'Magnet',
+  },
+  {
+    type: 'PIEZO_SENSOR',
+    label: 'Piezo Sensor',
+    category: 'inputs',
+    description: 'Pressure/vibration sensor generating voltage from mechanical stress.',
+    defaultWidth: 70,
+    defaultHeight: 70,
+    defaultInputs: 0,
+    iconName: 'Waveform',
+  },
+
+  // Discrete Electronics - Additional
+  {
+    type: 'MOSFET_P',
+    label: 'P-Channel MOSFET',
+    category: 'discrete',
+    description: 'P-channel enhancement MOSFET (Gate, Drain, Source).',
+    defaultWidth: 90,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'JFET_N',
+    label: 'N-Channel JFET',
+    category: 'discrete',
+    description: 'N-channel Junction FET - voltage controlled resistor.',
+    defaultWidth: 90,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'JFET_P',
+    label: 'P-Channel JFET',
+    category: 'discrete',
+    description: 'P-channel Junction FET - voltage controlled resistor.',
+    defaultWidth: 90,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'IGBT',
+    label: 'IGBT',
+    category: 'discrete',
+    description: 'Insulated Gate Bipolar Transistor - high voltage/current switch.',
+    defaultWidth: 90,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'SCR',
+    label: 'SCR (Thyristor)',
+    category: 'discrete',
+    description: 'Silicon Controlled Rectifier - latching high-power switch.',
+    defaultWidth: 80,
+    defaultHeight: 70,
+    defaultInputs: 2,
+    iconName: 'Zap',
+  },
+  {
+    type: 'TRIAC',
+    label: 'TRIAC',
+    category: 'discrete',
+    description: 'Bidirectional AC switch for phase control applications.',
+    defaultWidth: 80,
+    defaultHeight: 70,
+    defaultInputs: 2,
+    iconName: 'Zap',
+  },
+  {
+    type: 'DIAC',
+    label: 'DIAC',
+    category: 'discrete',
+    description: 'Bidirectional trigger diode for TRIAC/SCR firing.',
+    defaultWidth: 70,
+    defaultHeight: 60,
+    defaultInputs: 1,
+    iconName: 'Zap',
+  },
+  {
+    type: 'VARISTOR',
+    label: 'Varistor (MOV)',
+    category: 'discrete',
+    description: 'Metal Oxide Varistor - surge protection clamping voltage spikes.',
+    defaultWidth: 70,
+    defaultHeight: 60,
+    defaultInputs: 1,
+    iconName: 'Shield',
+  },
+  {
+    type: 'FUSE',
+    label: 'Fuse',
+    category: 'discrete',
+    description: 'Overcurrent protection device - opens circuit when current exceeds rating.',
+    defaultWidth: 70,
+    defaultHeight: 60,
+    defaultInputs: 1,
+    iconName: 'AlertTriangle',
+  },
+  {
+    type: 'RELAY',
+    label: 'Electromechanical Relay',
+    category: 'discrete',
+    description: 'Coil-activated switch with isolated contacts (NO/NC).',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'ToggleLeft',
+  },
+  {
+    type: 'SOLID_STATE_RELAY',
+    label: 'Solid State Relay',
+    category: 'discrete',
+    description: 'Optically isolated semiconductor switch - no moving parts.',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'ToggleLeft',
+  },
+  {
+    type: 'TRANSFORMER',
+    label: 'Transformer',
+    category: 'discrete',
+    description: 'AC voltage step-up/step-down with isolation (ideal model).',
+    defaultWidth: 120,
+    defaultHeight: 90,
+    defaultInputs: 2,
+    iconName: 'GitMerge',
+  },
+  {
+    type: 'THERMISTOR',
+    label: 'Thermistor (PTC/NTC)',
+    category: 'discrete',
+    description: 'Temperature-dependent resistor for sensing or compensation.',
+    defaultWidth: 75,
+    defaultHeight: 75,
+    defaultInputs: 1,
+    iconName: 'Thermometer',
+  },
+  {
+    type: 'CRYSTAL_OSCILLATOR',
+    label: 'Crystal Oscillator',
+    category: 'discrete',
+    description: 'Precise frequency reference using quartz crystal resonance.',
+    defaultWidth: 80,
+    defaultHeight: 70,
+    defaultInputs: 0,
+    iconName: 'Activity',
+  },
+
+  // Power Electronics
+  {
+    type: 'H_BRIDGE',
+    label: 'H-Bridge Motor Driver',
+    category: 'power_electronics',
+    description: '4-quadrant DC motor driver for bidirectional control with PWM.',
+    defaultWidth: 140,
+    defaultHeight: 110,
+    defaultInputs: 4,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'MOTOR_DRIVER_L298N',
+    label: 'L298N Dual H-Bridge',
+    category: 'power_electronics',
+    description: 'Dual H-bridge driver for 2 DC motors or 1 stepper (up to 2A per channel).',
+    defaultWidth: 150,
+    defaultHeight: 120,
+    defaultInputs: 6,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'MOTOR_DRIVER_A4988',
+    label: 'A4988 Stepper Driver',
+    category: 'power_electronics',
+    description: 'Stepper motor driver with microstepping (1/16) and current limiting.',
+    defaultWidth: 120,
+    defaultHeight: 100,
+    defaultInputs: 5,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'BUCK_CONVERTER',
+    label: 'Buck Converter (Step-Down)',
+    category: 'power_electronics',
+    description: 'Switching step-down regulator (e.g. LM2596) - efficient voltage reduction.',
+    defaultWidth: 130,
+    defaultHeight: 100,
+    defaultInputs: 3,
+    iconName: 'ArrowDown',
+  },
+  {
+    type: 'BOOST_CONVERTER',
+    label: 'Boost Converter (Step-Up)',
+    category: 'power_electronics',
+    description: 'Switching step-up regulator - efficient voltage increase.',
+    defaultWidth: 130,
+    defaultHeight: 100,
+    defaultInputs: 3,
+    iconName: 'ArrowUp',
+  },
+  {
+    type: 'BUCK_BOOST_CONVERTER',
+    label: 'Buck-Boost Converter',
+    category: 'power_electronics',
+    description: 'Inverting or SEPIC topology - output above or below input voltage.',
+    defaultWidth: 140,
+    defaultHeight: 110,
+    defaultInputs: 3,
+    iconName: 'ArrowUpDown',
+  },
+  {
+    type: 'INVERTER',
+    label: 'DC-AC Inverter',
+    category: 'power_electronics',
+    description: 'Converts DC to AC (modified or pure sine wave) for mains appliances.',
+    defaultWidth: 150,
+    defaultHeight: 120,
+    defaultInputs: 3,
+    iconName: 'RotateCw',
+  },
+  {
+    type: 'BMS',
+    label: 'Battery Management System',
+    category: 'power_electronics',
+    description: 'Li-ion/LiPo protection: overcharge, over-discharge, balancing, temp monitoring.',
+    defaultWidth: 150,
+    defaultHeight: 120,
+    defaultInputs: 5,
+    iconName: 'Battery',
+  },
+
+  // Analog ICs
+  {
+    type: 'LM317',
+    label: 'LM317 Adj. Regulator',
+    category: 'analog_ics',
+    description: 'Adjustable 1.2V-37V positive voltage regulator (1.5A).',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Sliders',
+  },
+  {
+    type: 'LM337',
+    label: 'LM337 Adj. Neg. Regulator',
+    category: 'analog_ics',
+    description: 'Adjustable -1.2V to -37V negative voltage regulator (1.5A).',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Sliders',
+  },
+  {
+    type: 'LM358',
+    label: 'LM358 Dual Op-Amp',
+    category: 'analog_ics',
+    description: 'Dual low-power op-amp, single supply 3V-32V, 1MHz GBW.',
+    defaultWidth: 110,
+    defaultHeight: 90,
+    defaultInputs: 4,
+    iconName: 'Sliders',
+  },
+  {
+    type: 'LM324',
+    label: 'LM324 Quad Op-Amp',
+    category: 'analog_ics',
+    description: 'Quad low-power op-amp, single supply 3V-32V, 1MHz GBW.',
+    defaultWidth: 130,
+    defaultHeight: 110,
+    defaultInputs: 8,
+    iconName: 'Sliders',
+  },
+  {
+    type: 'LM339',
+    label: 'LM339 Quad Comparator',
+    category: 'analog_ics',
+    description: 'Quad voltage comparator, open-collector outputs, single supply.',
+    defaultWidth: 130,
+    defaultHeight: 110,
+    defaultInputs: 8,
+    iconName: 'Shield',
+  },
+  {
+    type: 'LM393',
+    label: 'LM393 Dual Comparator',
+    category: 'analog_ics',
+    description: 'Dual voltage comparator, open-collector outputs, single supply.',
+    defaultWidth: 110,
+    defaultHeight: 90,
+    defaultInputs: 4,
+    iconName: 'Shield',
+  },
+  {
+    type: 'TL072',
+    label: 'TL072 JFET Op-Amp',
+    category: 'analog_ics',
+    description: 'Dual low-noise JFET-input op-amp, high slew rate (13V/µs).',
+    defaultWidth: 110,
+    defaultHeight: 90,
+    defaultInputs: 4,
+    iconName: 'Sliders',
+  },
+  {
+    type: 'TL431',
+    label: 'TL431 Shunt Regulator',
+    category: 'analog_ics',
+    description: 'Programmable precision shunt regulator (2.5V-36V), 1% accuracy.',
+    defaultWidth: 90,
+    defaultHeight: 70,
+    defaultInputs: 2,
+    iconName: 'Shield',
+  },
+  {
+    type: 'SG3525',
+    label: 'SG3525 PWM Controller',
+    category: 'analog_ics',
+    description: 'Pulse width modulator for switching power supplies (100Hz-500kHz).',
+    defaultWidth: 140,
+    defaultHeight: 120,
+    defaultInputs: 8,
+    iconName: 'Sliders',
+  },
+  {
+    type: 'UC3842',
+    label: 'UC3842 Current Mode PWM',
+    category: 'analog_ics',
+    description: 'Current-mode PWM controller for offline/forward converters (up to 500kHz).',
+    defaultWidth: 120,
+    defaultHeight: 100,
+    defaultInputs: 6,
+    iconName: 'Sliders',
+  },
+  {
+    type: 'MAX232',
+    label: 'MAX232 RS232 Driver',
+    category: 'analog_ics',
+    description: 'Dual RS-232 driver/receiver with charge pump (+/-10V from 5V).',
+    defaultWidth: 120,
+    defaultHeight: 100,
+    defaultInputs: 4,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'MCP3008',
+    label: 'MCP3008 10-bit ADC',
+    category: 'analog_ics',
+    description: '8-channel 10-bit ADC with SPI interface (0-5V range).',
+    defaultWidth: 120,
+    defaultHeight: 100,
+    defaultInputs: 8,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'MCP4921',
+    label: 'MCP4921 12-bit DAC',
+    category: 'analog_ics',
+    description: '12-bit DAC with SPI interface, buffered voltage output (0-5V).',
+    defaultWidth: 120,
+    defaultHeight: 100,
+    defaultInputs: 3,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'ADC0804',
+    label: 'ADC0804 8-bit ADC',
+    category: 'analog_ics',
+    description: 'Single-channel 8-bit ADC with parallel interface (0-5V).',
+    defaultWidth: 110,
+    defaultHeight: 90,
+    defaultInputs: 3,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'DAC0808',
+    label: 'DAC0808 8-bit DAC',
+    category: 'analog_ics',
+    description: '8-bit multiplying DAC with parallel input, current output.',
+    defaultWidth: 110,
+    defaultHeight: 90,
+    defaultInputs: 3,
+    iconName: 'Cpu',
+  },
+
+  // Communication
+  {
+    type: 'UART',
+    label: 'UART Serial',
+    category: 'communication',
+    description: 'Universal Asynchronous Receiver/Transmitter for serial communication.',
+    defaultWidth: 120,
+    defaultHeight: 90,
+    defaultInputs: 3,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'SPI',
+    label: 'SPI Interface',
+    category: 'communication',
+    description: 'Serial Peripheral Interface - 4 wire synchronous serial bus.',
+    defaultWidth: 120,
+    defaultHeight: 90,
+    defaultInputs: 4,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'I2C',
+    label: 'I2C Interface',
+    category: 'communication',
+    description: 'Inter-Integrated Circuit - 2 wire multi-master serial bus.',
+    defaultWidth: 120,
+    defaultHeight: 90,
+    defaultInputs: 3,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'ESP8266',
+    label: 'ESP8266 WiFi Module',
+    category: 'communication',
+    description: 'Low-cost WiFi microcontroller with TCP/IP stack (802.11 b/g/n).',
+    defaultWidth: 140,
+    defaultHeight: 110,
+    defaultInputs: 5,
+    iconName: 'Wifi',
+  },
+  {
+    type: 'ESP32',
+    label: 'ESP32 WiFi/BT Module',
+    category: 'communication',
+    description: 'Dual-core WiFi/Bluetooth microcontroller with rich peripherals.',
+    defaultWidth: 140,
+    defaultHeight: 110,
+    defaultInputs: 6,
+    iconName: 'Wifi',
+  },
+  {
+    type: 'HC05',
+    label: 'HC-05 Bluetooth',
+    category: 'communication',
+    description: 'Bluetooth 2.0 serial module (master/slave), 9600-115200 baud.',
+    defaultWidth: 120,
+    defaultHeight: 90,
+    defaultInputs: 4,
+    iconName: 'Bluetooth',
+  },
+  {
+    type: 'RF433_TX',
+    label: '433MHz RF Transmitter',
+    category: 'communication',
+    description: 'ASK/OOK RF transmitter module (433.92MHz) for simple wireless links.',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Radio',
+  },
+  {
+    type: 'RF433_RX',
+    label: '433MHz RF Receiver',
+    category: 'communication',
+    description: 'Superheterodyne RF receiver for 433MHz ASK/OOK signals.',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Radio',
+  },
+
+  // Sensors
+  {
+    type: 'LM35',
+    label: 'LM35 Temperature Sensor',
+    category: 'sensors',
+    description: 'Precision centigrade temperature sensor (10mV/°C, -55 to +150°C).',
+    defaultWidth: 80,
+    defaultHeight: 70,
+    defaultInputs: 0,
+    iconName: 'Thermometer',
+  },
+  {
+    type: 'DS18B20',
+    label: 'DS18B20 Digital Temp',
+    category: 'sensors',
+    description: '1-Wire digital thermometer (±0.5°C, -55 to +125°C, parasite power).',
+    defaultWidth: 80,
+    defaultHeight: 70,
+    defaultInputs: 0,
+    iconName: 'Thermometer',
+  },
+  {
+    type: 'DHT11',
+    label: 'DHT11 Temp/Humidity',
+    category: 'sensors',
+    description: 'Low-cost digital temperature (0-50°C) & humidity (20-90%) sensor.',
+    defaultWidth: 80,
+    defaultHeight: 70,
+    defaultInputs: 0,
+    iconName: 'Droplet',
+  },
+  {
+    type: 'DHT22',
+    label: 'DHT22 Temp/Humidity',
+    category: 'sensors',
+    description: 'High-precision digital temp (-40-80°C) & humidity (0-100%) sensor.',
+    defaultWidth: 80,
+    defaultHeight: 70,
+    defaultInputs: 0,
+    iconName: 'Droplet',
+  },
+  {
+    type: 'BMP280',
+    label: 'BMP280 Pressure/Temp',
+    category: 'sensors',
+    description: 'I2C/SPI barometric pressure (300-1100hPa) & temperature sensor.',
+    defaultWidth: 90,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Activity',
+  },
+  {
+    type: 'MPU6050',
+    label: 'MPU6050 IMU',
+    category: 'sensors',
+    description: '6-axis IMU: 3-axis accelerometer + 3-axis gyroscope (I2C).',
+    defaultWidth: 100,
+    defaultHeight: 90,
+    defaultInputs: 2,
+    iconName: 'Activity',
+  },
+  {
+    type: 'HC_SR04',
+    label: 'HC-SR04 Ultrasonic',
+    category: 'sensors',
+    description: 'Ultrasonic distance sensor (2cm-400cm, 3mm resolution).',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Activity',
+  },
+  {
+    type: 'PIR_SENSOR',
+    label: 'PIR Motion Sensor',
+    category: 'sensors',
+    description: 'Passive infrared motion detector (5-12m range, adjustable delay).',
+    defaultWidth: 90,
+    defaultHeight: 80,
+    defaultInputs: 0,
+    iconName: 'Activity',
+  },
+  {
+    type: 'MQ2',
+    label: 'MQ-2 Gas Sensor',
+    category: 'sensors',
+    description: 'Flammable gas/smoke sensor (LPG, propane, hydrogen, methane).',
+    defaultWidth: 90,
+    defaultHeight: 80,
+    defaultInputs: 0,
+    iconName: 'AlertTriangle',
+  },
+  {
+    type: 'BH1750',
+    label: 'BH1750 Light Sensor',
+    category: 'sensors',
+    description: 'I2C digital ambient light sensor (1-65535 lux, 1lx resolution).',
+    defaultWidth: 90,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Sun',
+  },
+  {
+    type: 'TCS3200',
+    label: 'TCS3200 Color Sensor',
+    category: 'sensors',
+    description: 'RGB color sensor with frequency output (programmable filters).',
+    defaultWidth: 100,
+    defaultHeight: 90,
+    defaultInputs: 4,
+    iconName: 'Sun',
+  },
+  {
+    type: 'RC522',
+    label: 'RC522 RFID Reader',
+    category: 'sensors',
+    description: '13.56MHz RFID reader/writer (MIFARE, NTAG) with SPI interface.',
+    defaultWidth: 110,
+    defaultHeight: 90,
+    defaultInputs: 4,
+    iconName: 'Radio',
+  },
+
+  // Outputs & Displays
+  {
+    type: 'RGB_LED',
+    label: 'RGB LED',
+    category: 'outputs',
+    description: 'Common cathode/anode RGB LED with PWM color mixing.',
+    defaultWidth: 80,
+    defaultHeight: 80,
+    defaultInputs: 3,
+    iconName: 'CircleDot',
+  },
+  {
+    type: 'LED_MATRIX_8X8',
+    label: '8x8 LED Matrix',
+    category: 'outputs',
+    description: '64-LED matrix display with row/column scanning (MAX7219 compatible).',
+    defaultWidth: 120,
+    defaultHeight: 120,
+    defaultInputs: 5,
+    iconName: 'Grid',
+  },
+  {
+    type: 'SEVEN_SEGMENT_CA',
+    label: '7-Segment (Common Anode)',
+    category: 'outputs',
+    description: 'Single digit 7-segment display, common anode (active low segments).',
+    defaultWidth: 80,
+    defaultHeight: 100,
+    defaultInputs: 7,
+    iconName: 'Square',
+  },
+  {
+    type: 'SEVEN_SEGMENT_CC',
+    label: '7-Segment (Common Cathode)',
+    category: 'outputs',
+    description: 'Single digit 7-segment display, common cathode (active high segments).',
+    defaultWidth: 80,
+    defaultHeight: 100,
+    defaultInputs: 7,
+    iconName: 'Square',
+  },
+  {
+    type: 'LCD_16X2',
+    label: 'LCD 16x2 Character',
+    category: 'outputs',
+    description: 'HD44780-compatible 16x2 character LCD (4-bit or 8-bit parallel).',
+    defaultWidth: 160,
+    defaultHeight: 100,
+    defaultInputs: 8,
+    iconName: 'Monitor',
+  },
+  {
+    type: 'LCD_20X4',
+    label: 'LCD 20x4 Character',
+    category: 'outputs',
+    description: 'HD44780-compatible 20x4 character LCD (4-bit or 8-bit parallel).',
+    defaultWidth: 180,
+    defaultHeight: 120,
+    defaultInputs: 8,
+    iconName: 'Monitor',
+  },
+  {
+    type: 'OLED_128X64',
+    label: 'OLED 128x64 (SSD1306)',
+    category: 'outputs',
+    description: 'I2C/SPI 128x64 monochrome OLED display (SSD1306 controller).',
+    defaultWidth: 150,
+    defaultHeight: 100,
+    defaultInputs: 4,
+    iconName: 'Monitor',
+  },
+  {
+    type: 'PIEZO_BUZZER',
+    label: 'Piezo Buzzer',
+    category: 'outputs',
+    description: 'Piezoelectric buzzer for tones/alarms (3-5V, 2-4kHz resonant).',
+    defaultWidth: 70,
+    defaultHeight: 70,
+    defaultInputs: 1,
+    iconName: 'Volume2',
+  },
+  {
+    type: 'SPEAKER',
+    label: 'Speaker',
+    category: 'outputs',
+    description: 'Audio speaker output (requires amplifier, 4-8 ohm typical).',
+    defaultWidth: 80,
+    defaultHeight: 80,
+    defaultInputs: 1,
+    iconName: 'Volume2',
+  },
+  {
+    type: 'SERVO',
+    label: 'Servo Motor',
+    category: 'outputs',
+    description: 'RC servo motor (0-180°, 1-2ms pulse, 50Hz, 4.8-6V).',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 1,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'STEPPER_MOTOR',
+    label: 'Stepper Motor',
+    category: 'outputs',
+    description: 'Bipolar stepper motor (1.8°/step, 200 steps/rev, needs driver).',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 4,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'DC_MOTOR',
+    label: 'DC Motor',
+    category: 'outputs',
+    description: 'Brushed DC motor (reversible with H-bridge, PWM speed control).',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Cpu',
+  },
+  {
+    type: 'RELAY_OUTPUT',
+    label: 'Relay Output',
+    category: 'outputs',
+    description: 'Relay module output (isolated, drives AC/DC loads up to 10A).',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 1,
+    iconName: 'Zap',
+  },
+  {
+    type: 'SOLENOID',
+    label: 'Solenoid',
+    category: 'outputs',
+    description: 'Electromagnetic actuator (pull/push, 5-24V, needs flyback diode).',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 1,
+    iconName: 'Zap',
+  },
+
+  // Protection
+  {
+    type: 'TVS_DIODE',
+    label: 'TVS Diode',
+    category: 'protection',
+    description: 'Transient Voltage Suppressor - clamps ESD/surges (bidirectional).',
+    defaultWidth: 70,
+    defaultHeight: 60,
+    defaultInputs: 1,
+    iconName: 'Shield',
+  },
+  {
+    type: 'POLYFUSE',
+    label: 'Polyfuse (PPTC)',
+    category: 'protection',
+    description: 'Resettable polymer fuse - trips on overcurrent, self-resets when cool.',
+    defaultWidth: 70,
+    defaultHeight: 60,
+    defaultInputs: 1,
+    iconName: 'Shield',
+  },
+  {
+    type: 'CROWBAR',
+    label: 'Crowbar Circuit',
+    category: 'protection',
+    description: 'Overvoltage protection - shorts output via SCR when voltage exceeds threshold.',
+    defaultWidth: 100,
+    defaultHeight: 80,
+    defaultInputs: 2,
+    iconName: 'Shield',
+  },
+
+  // Annotation
+  {
+    type: 'TEXT_NOTE',
+    label: 'Text Annotation',
+    category: 'annotations',
+    description: 'Sticky text note for labeling circuit diagrams.',
+    defaultWidth: 160,
+    defaultHeight: 80,
+    defaultInputs: 0,
+    iconName: 'FileText',
+  },
 ];
 
 // Helper to create ports for nodes
@@ -1864,6 +2722,393 @@ export function evaluateNodeLogic(node: CircuitNode): {
       outputs['out_carry'] = cout;
       break;
     }
+
+    case 'TEXT_NOTE':
+      break;
+
+    // Additional Inputs & Sensors - Pass through or generate signals
+    case 'PWM_GEN':
+    case 'PULSE_GEN':
+      // These are clock-like generators managed by the main simulation loop
+      outputs['out_pwm'] = outputs['out_pulse'] = node.state.value === 1 ? 1 : 0;
+      outputs['out_sync'] = node.state.value === 1 ? 0 : 1;
+      break;
+    case 'CURRENT_SOURCE':
+      const currentOn = (node.state.currentA ?? 0) > 0;
+      outputs['out_pos'] = currentOn ? 1 : 0;
+      outputs['out_neg'] = 0;
+      break;
+    case 'POTENTIOMETER':
+      // Potentiometer acts as a variable voltage divider
+      const potValue = node.state.value === 1 ? 1 : 0;
+      outputs['out_wiper'] = potValue;
+      outputs['out_end1'] = potValue;
+      outputs['out_end2'] = potValue;
+      break;
+    case 'THERMISTOR_NTC':
+    case 'PHOTODIODE':
+    case 'PHOTOTRANSISTOR':
+    case 'HALL_SENSOR':
+    case 'PIEZO_SENSOR':
+      // Sensors pass through their input signal (or generate based on state)
+      outputs['out_0'] = node.state.value === 1 ? 1 : 0;
+      break;
+
+    // Discrete Electronics - Additional
+    case 'MOSFET_P':
+    case 'JFET_N':
+    case 'JFET_P':
+    case 'IGBT':
+      const gateVal = getIn('in_g') === 1 ? 1 : 0;
+      const drainVal = getIn('in_d') === 1 ? 1 : 0;
+      // P-channel conducts when gate is LOW, others when HIGH
+      if (node.type === 'MOSFET_P' || node.type === 'JFET_P') {
+        outputs['out_s'] = gateVal === 0 ? drainVal : 0;
+      } else {
+        outputs['out_s'] = gateVal === 1 ? drainVal : 0;
+      }
+      break;
+    case 'SCR':
+    case 'TRIAC':
+      const gateTrigger = getIn('in_g') === 1 ? 1 : 0;
+      const anodeVal = getIn('in_a') === 1 ? 1 : 0;
+      // Latching behavior - once triggered, stays on until anode current drops
+      if (gateTrigger === 1 && anodeVal === 1) {
+        nextInternal.isOn = true;
+      } else if (anodeVal === 0) {
+        nextInternal.isOn = false;
+      }
+      outputs['out_k'] = nextInternal.isOn ? anodeVal : 0;
+      break;
+    case 'DIAC':
+      // DIAC conducts when voltage exceeds breakover voltage (simplified)
+      outputs['out_0'] = getIn('in_0') === 1 ? 1 : 0;
+      break;
+    case 'VARISTOR':
+      // MOV - clamps voltage spikes (simplified as pass-through)
+      outputs['out_0'] = getIn('in_0') === 1 ? 1 : 0;
+      break;
+    case 'FUSE':
+      // Fuse - passes signal unless blown (simplified)
+      const fuseBlown = currentInternal.blown ?? false;
+      if (!fuseBlown && getIn('in_0') === 1 && (node.state.currentMa ?? 0) > (node.state.tripCurrent ?? 1000)) {
+        nextInternal.blown = true;
+      }
+      outputs['out_0'] = fuseBlown ? 0 : getIn('in_0');
+      break;
+    case 'RELAY':
+    case 'SOLID_STATE_RELAY':
+      const coilOn = getIn('in_coil') === 1 ? 1 : 0;
+      const comVal = getIn('in_com') === 1 ? 1 : 0;
+      // NO contact closes when coil energized, NC opens
+      outputs['out_no'] = coilOn ? comVal : 0;
+      outputs['out_nc'] = coilOn ? 0 : comVal;
+      break;
+    case 'TRANSFORMER':
+      // Ideal transformer - passes AC signal with turns ratio (simplified 1:1)
+      outputs['out_pri'] = getIn('in_pri') === 1 ? 1 : 0;
+      outputs['out_sec'] = getIn('in_sec') === 1 ? 1 : 0;
+      break;
+    case 'THERMISTOR':
+    case 'CRYSTAL_OSCILLATOR':
+      outputs['out_0'] = node.state.value === 1 ? 1 : 0;
+      break;
+
+    // Power Electronics
+    case 'H_BRIDGE':
+      const ina = getIn('in_ina') === 1 ? 1 : 0;
+      const inb = getIn('in_inb') === 1 ? 1 : 0;
+      const pwmEn = getIn('in_pwm') === 1 ? 1 : 0;
+      const hbEn = getIn('in_en') === 1 ? 1 : 0;
+      if (hbEn && pwmEn) {
+        outputs['out_a'] = ina;
+        outputs['out_b'] = inb;
+      } else {
+        outputs['out_a'] = 0;
+        outputs['out_b'] = 0;
+      }
+      break;
+    case 'MOTOR_DRIVER_L298N':
+      const ena = getIn('in_ena') === 1 ? 1 : 0;
+      const in1 = getIn('in_in1') === 1 ? 1 : 0;
+      const in2 = getIn('in_in2') === 1 ? 1 : 0;
+      const enb = getIn('in_enb') === 1 ? 1 : 0;
+      const in3 = getIn('in_in3') === 1 ? 1 : 0;
+      const in4 = getIn('in_in4') === 1 ? 1 : 0;
+      outputs['out_out1'] = ena && in1 ? 1 : (ena && in2 ? 0 : 0);
+      outputs['out_out2'] = ena && in2 ? 1 : (ena && in1 ? 0 : 0);
+      outputs['out_out3'] = enb && in3 ? 1 : (enb && in4 ? 0 : 0);
+      outputs['out_out4'] = enb && in4 ? 1 : (enb && in3 ? 0 : 0);
+      break;
+    case 'MOTOR_DRIVER_A4988':
+      const step = getIn('in_step') === 1 ? 1 : 0;
+      const en = getIn('in_en') === 0 ? 1 : 0; // Active low enable
+      // Simplified stepper output - just pass step pulses to coils
+      if (en && step) {
+        const phase = currentInternal.phase ?? 0;
+        nextInternal.phase = (phase + 1) % 4;
+        outputs['out_a1'] = phase < 2 ? 1 : 0;
+        outputs['out_a2'] = phase >= 2 ? 1 : 0;
+        outputs['out_b1'] = (phase === 0 || phase === 3) ? 1 : 0;
+        outputs['out_b2'] = (phase === 1 || phase === 2) ? 1 : 0;
+      } else {
+        outputs['out_a1'] = outputs['out_a2'] = outputs['out_b1'] = outputs['out_b2'] = 0;
+      }
+      break;
+    case 'BUCK_CONVERTER':
+    case 'BOOST_CONVERTER':
+    case 'BUCK_BOOST_CONVERTER':
+      const vinOn = getIn('in_vin') === 1 ? 1 : 0;
+      const enConv = getIn('in_en') === 1 ? 1 : 0;
+      if (vinOn && enConv) {
+        outputs['out_vout'] = 1; // Simplified - output follows input when enabled
+        outputs['out_sw'] = 1; // Switching activity
+      } else {
+        outputs['out_vout'] = 0;
+        outputs['out_sw'] = 0;
+      }
+      break;
+    case 'INVERTER':
+      const vdcOn = getIn('in_vdc') === 1 ? 1 : 0;
+      const invEn = getIn('in_en') === 1 ? 1 : 0;
+      const invPwm = getIn('in_pwm') === 1 ? 1 : 0;
+      if (vdcOn && invEn && invPwm) {
+        outputs['out_ac'] = node.state.value === 1 ? 1 : 0; // AC output follows internal oscillator
+        outputs['out_gnd'] = 0;
+      } else {
+        outputs['out_ac'] = 0;
+        outputs['out_gnd'] = 0;
+      }
+      break;
+    case 'BMS':
+      const batP = getIn('in_bat_p') === 1 ? 1 : 0;
+      const chgEn = getIn('in_chg') === 1 ? 1 : 0;
+      const dsgEn = getIn('in_dsg') === 1 ? 1 : 0;
+      if (batP && chgEn) outputs['out_pck_p'] = 1;
+      if (batP && dsgEn) outputs['out_pck_n'] = 0;
+      outputs['out_chg_ok'] = chgEn ? 1 : 0;
+      break;
+
+    // Analog ICs
+    case 'LM317':
+    case 'LM337':
+      const regVin = getIn('in_vin') === 1 ? 1 : 0;
+      if (regVin) {
+        outputs['out_vout'] = 1;
+        outputs['out_ref'] = 1;
+      } else {
+        outputs['out_vout'] = 0;
+        outputs['out_ref'] = 0;
+      }
+      break;
+    case 'LM358':
+      // Dual op-amp - simplified as comparators
+      const p1 = getIn('in_1p') === 1 ? 1 : 0;
+      const n1 = getIn('in_1n') === 1 ? 1 : 0;
+      const p2 = getIn('in_2p') === 1 ? 1 : 0;
+      const n2 = getIn('in_2n') === 1 ? 1 : 0;
+      outputs['out_1'] = p1 > n1 ? 1 : p1 < n1 ? 0 : p1;
+      outputs['out_2'] = p2 > n2 ? 1 : p2 < n2 ? 0 : p2;
+      break;
+    case 'LM324':
+      for (let i = 1; i <= 4; i++) {
+        const pp = getIn(`in_${i}p`) === 1 ? 1 : 0;
+        const nn = getIn(`in_${i}n`) === 1 ? 1 : 0;
+        outputs[`out_${i}`] = pp > nn ? 1 : pp < nn ? 0 : pp;
+      }
+      break;
+    case 'LM339':
+    case 'LM393':
+      const numComps = node.type === 'LM339' ? 4 : 2;
+      for (let i = 1; i <= numComps; i++) {
+        const pp = getIn(`in_${i}p`) === 1 ? 1 : 0;
+        const nn = getIn(`in_${i}n`) === 1 ? 1 : 0;
+        outputs[`out_${i}`] = pp > nn ? 1 : 0;
+      }
+      break;
+    case 'TL072':
+      const tl_p1 = getIn('in_1p') === 1 ? 1 : 0;
+      const tl_n1 = getIn('in_1n') === 1 ? 1 : 0;
+      const tl_p2 = getIn('in_2p') === 1 ? 1 : 0;
+      const tl_n2 = getIn('in_2n') === 1 ? 1 : 0;
+      outputs['out_1'] = tl_p1 > tl_n1 ? 1 : tl_p1 < tl_n1 ? 0 : tl_p1;
+      outputs['out_2'] = tl_p2 > tl_n2 ? 1 : tl_p2 < tl_n2 ? 0 : tl_p2;
+      break;
+    case 'TL431':
+      const refIn = getIn('in_ref') === 1 ? 1 : 0;
+      const catIn = getIn('in_cat') === 1 ? 1 : 0;
+      // Shunt regulator - conducts when REF > 2.5V (simplified)
+      outputs['out_anode'] = refIn && catIn ? 1 : 0;
+      break;
+    case 'SG3525':
+      // PWM controller - generate complementary outputs based on error amp
+      const inv = getIn('in_inv') === 1 ? 1 : 0;
+      const ni = getIn('in_ni') === 1 ? 1 : 0;
+      const sd = getIn('in_sd') === 1 ? 1 : 0;
+      if (sd && inv > ni) {
+        outputs['out_a'] = node.state.value === 1 ? 1 : 0;
+        outputs['out_b'] = node.state.value === 1 ? 0 : 1;
+      } else {
+        outputs['out_a'] = 0;
+        outputs['out_b'] = 0;
+      }
+      break;
+    case 'UC3842':
+      const comp = getIn('in_comp') === 1 ? 1 : 0;
+      const fb = getIn('in_fb') === 1 ? 1 : 0;
+      const vccOk = getIn('in_vcc') === 1 ? 1 : 0;
+      if (vccOk && comp && !fb) {
+        outputs['out_drv'] = node.state.value === 1 ? 1 : 0;
+      } else {
+        outputs['out_drv'] = 0;
+      }
+      break;
+    case 'MAX232':
+      // Level shifter - pass through with inversion
+      outputs['out_t1out'] = getIn('in_t1in') === 1 ? 0 : 1;
+      outputs['out_r1in'] = getIn('in_r1out') === 1 ? 0 : 1;
+      outputs['out_t2out'] = getIn('in_t2in') === 1 ? 0 : 1;
+      outputs['out_r2in'] = getIn('in_r2out') === 1 ? 0 : 1;
+      break;
+    case 'MCP3008':
+      // ADC - output digital value on MISO when CS is low
+      const cs = getIn('in_cs') === 1 ? 1 : 0;
+      if (!cs) {
+        outputs['out_miso'] = node.state.value === 1 ? 1 : 0;
+      } else {
+        outputs['out_miso'] = 0;
+      }
+      break;
+    case 'MCP4921':
+      // DAC - output voltage based on SPI data
+      const dacCs = getIn('in_cs') === 1 ? 1 : 0;
+      if (!dacCs) {
+        outputs['out_vout'] = node.state.value === 1 ? 1 : 0;
+      } else {
+        outputs['out_vout'] = 0;
+      }
+      break;
+    case 'ADC0804':
+      // ADC - output data bus when CS and RD are active
+      const adcCs = getIn('in_cs') === 1 ? 1 : 0;
+      const rd = getIn('in_rd') === 1 ? 1 : 0;
+      if (!adcCs && rd) {
+        outputs['out_db'] = node.state.value === 1 ? 1 : 0;
+      } else {
+        outputs['out_db'] = 0;
+      }
+      break;
+    case 'DAC0808':
+      // DAC - output current based on digital input
+      outputs['out_iout'] = getIn('in_d') === 1 ? 1 : 0;
+      break;
+
+    // Communication
+    case 'UART':
+      // Simple loopback for simulation
+      outputs['out_tx'] = getIn('in_rx') === 1 ? 1 : 0;
+      outputs['out_rx'] = getIn('in_tx') === 1 ? 1 : 0;
+      break;
+    case 'SPI':
+      // SPI pass-through
+      outputs['out_sck'] = getIn('in_sck') === 1 ? 1 : 0;
+      outputs['out_mosi'] = getIn('in_mosi') === 1 ? 1 : 0;
+      outputs['out_miso'] = getIn('in_miso') === 1 ? 1 : 0;
+      break;
+    case 'I2C':
+      // I2C bidirectional
+      outputs['out_sda'] = getIn('in_sda') === 1 ? 1 : 0;
+      outputs['out_scl'] = getIn('in_scl') === 1 ? 1 : 0;
+      break;
+    case 'ESP8266':
+    case 'ESP32':
+      // GPIO simulation
+      outputs['out_tx'] = getIn('in_rx') === 1 ? 1 : 0;
+      outputs['out_gpio2'] = getIn('in_gpio0') === 1 ? 1 : 0;
+      outputs['out_gpio15'] = getIn('in_rst') === 0 ? 0 : 1;
+      break;
+    case 'HC05':
+      outputs['out_tx'] = getIn('in_rx') === 1 ? 1 : 0;
+      outputs['out_rx'] = getIn('in_tx') === 1 ? 1 : 0;
+      break;
+    case 'RF433_TX':
+      // RF transmitter - output RF signal when data present
+      outputs['out_ant'] = getIn('in_data') === 1 ? 1 : 0;
+      break;
+    case 'RF433_RX':
+      // RF receiver - output data when signal received
+      outputs['out_data'] = getIn('in_ant') === 1 ? 1 : 0;
+      break;
+
+    // Sensors
+    case 'LM35':
+    case 'DS18B20':
+    case 'DHT11':
+    case 'DHT22':
+    case 'BMP280':
+    case 'MPU6050':
+    case 'HC_SR04':
+    case 'PIR_SENSOR':
+    case 'MQ2':
+    case 'BH1750':
+    case 'TCS3200':
+    case 'RC522':
+      // Sensors output their measured value as digital signal
+      outputs['out_data'] = node.state.value === 1 ? 1 : 0;
+      break;
+
+    // Outputs & Displays
+    case 'RGB_LED':
+      // RGB LED - just pass through PWM values
+      break;
+    case 'LED_MATRIX_8X8':
+      // LED matrix - display data
+      break;
+    case 'SEVEN_SEGMENT_CA':
+    case 'SEVEN_SEGMENT_CC':
+      // 7-segment display - decode input
+      break;
+    case 'LCD_16X2':
+    case 'LCD_20X4':
+      // LCD display - character output
+      break;
+    case 'OLED_128X64':
+      // OLED display
+      break;
+    case 'PIEZO_BUZZER':
+    case 'SPEAKER':
+      // Audio output
+      break;
+    case 'SERVO':
+      // Servo position control
+      break;
+    case 'STEPPER_MOTOR':
+      // Stepper motor coils
+      break;
+    case 'DC_MOTOR':
+      // DC motor direction/speed
+      break;
+    case 'RELAY_OUTPUT':
+    case 'SOLENOID':
+      // Actuator outputs
+      break;
+
+    // Protection
+    case 'TVS_DIODE':
+    case 'POLYFUSE':
+      // Protection devices - pass through normally
+      outputs['out_0'] = getIn('in_0') === 1 ? 1 : 0;
+      break;
+    case 'CROWBAR':
+      // Crowbar - fire SCR when sense voltage exceeds threshold
+      const sense = getIn('in_sense') === 1 ? 1 : 0;
+      const crowbarVccOk = getIn('in_vcc') === 1 ? 1 : 0;
+      if (crowbarVccOk && sense) {
+        nextInternal.fired = true;
+      }
+      outputs['out_scr'] = nextInternal.fired ? 1 : 0;
+      outputs['out_shunt'] = nextInternal.fired ? 1 : 0;
+      break;
 
     case 'TEXT_NOTE':
       break;
