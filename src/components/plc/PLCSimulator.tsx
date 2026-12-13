@@ -523,33 +523,9 @@ export const PLCSimulator: React.FC = () => {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-        width: '100%',
-        background: '#e2e8f0',
-        fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-        userSelect: 'none',
-        overflow: 'hidden',
-      }}
-    >
+    <div className="plc-simulator" style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', background: '#e2e8f0', fontFamily: 'Inter, system-ui, -apple-system, sans-serif', userSelect: 'none', overflow: 'hidden' }}>
       {/* 1. TOP AUTHENTIC NAVIGATION BAR (Matching reference image) */}
-      <div
-        style={{
-          height: '52px',
-          background: '#dce3ec',
-          borderBottom: '1.5px solid #cbd5e1',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0 10px',
-          gap: '8px',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.04)',
-          zIndex: 20,
-        }}
-      >
+      <div className="plc-header" style={{ height: '52px', background: '#dce3ec', borderBottom: '1.5px solid #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 10px', gap: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.04)', zIndex: 20 }}>
         {/* Left Tools Group */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
           {/* Comment button /* */}

@@ -836,7 +836,7 @@ export const AICircuitTutor: React.FC = () => {
     };
 
     return (
-      <div ref={canvasContainerRef} style={{ flex: 1, width: '100%', height: '100%', position: 'relative', overflow: 'hidden', background: '#0f172a' }}>
+      <div className="ai-tutor-canvas-container" ref={canvasContainerRef} style={{ flex: 1, width: '100%', height: '100%', position: 'relative', overflow: 'hidden', background: '#0f172a' }}>
         <svg
           style={{
             width: '100%', height: '100%',

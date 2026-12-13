@@ -116,31 +116,9 @@ export const ExamNotesHome: React.FC<Props> = ({
   // 2. SUBJECT SELECTION HUB VIEW (Initial view when no subject is selected)
   if (!selectedSubjectId) {
     return (
-      <div
-        style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          padding: '28px 24px',
-          color: '#f8fafc',
-          fontFamily: 'Inter, system-ui, sans-serif',
-        }}
-      >
+      <div className="exam-notes-home" style={{ maxWidth: '1200px', margin: '0 auto', padding: '28px 24px', color: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
         {/* Hub Header */}
-        <div
-          style={{
-            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(99, 102, 241, 0.15))',
-            border: '1px solid rgba(56, 189, 248, 0.3)',
-            borderRadius: '24px',
-            padding: '32px',
-            marginBottom: '32px',
-            boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '20px',
-          }}
-        >
+        <div className="hub-header" style={{ background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(99, 102, 241, 0.15))', border: '1px solid rgba(56, 189, 248, 0.3)', borderRadius: '24px', padding: '32px', marginBottom: '32px', boxShadow: '0 20px 40px rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px' }}>
           <div>
             <div
               style={{
@@ -306,7 +284,7 @@ export const ExamNotesHome: React.FC<Props> = ({
             <Layers size={18} /> Available Subjects List ({allSubjectsList.length}):
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
+          <div className="subject-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
             {allSubjectsList.map((subj) => {
               const unitCount = subj.units ? subj.units.length : 0;
               const topicCount = subj.units ? subj.units.flatMap((u) => u.chapters.flatMap((c) => c.topics)).length : 0;
@@ -315,6 +293,7 @@ export const ExamNotesHome: React.FC<Props> = ({
                 <div
                   key={subj.id}
                   onClick={() => setSelectedSubjectId(subj.id)}
+                  className="subject-card"
                   style={{
                     padding: '28px',
                     borderRadius: '22px',
@@ -429,53 +408,17 @@ export const ExamNotesHome: React.FC<Props> = ({
     );
   }
 
-  // 3. SUBJECT EXAM NOTES VIEW (Opened when a subject is clicked)
-  return (
-    <div
-      style={{
-        maxWidth: '1200px',
-        margin: '0 auto',
-        padding: '28px 24px',
-        color: '#f8fafc',
-        fontFamily: 'Inter, system-ui, sans-serif',
-      }}
-    >
-      {/* Back Button & Active Subject Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <button
-          onClick={() => setSelectedSubjectId(null)}
-          style={{
-            padding: '8px 16px',
-            borderRadius: '10px',
-            background: 'rgba(255,255,255,0.08)',
-            border: '1px solid rgba(255,255,255,0.15)',
-            color: '#38bdf8',
-            fontSize: '0.85rem',
-            fontWeight: 800,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            marginBottom: '16px',
-          }}
-        >
-          <ArrowLeft size={16} /> Back to All Subjects List
-        </button>
+      // 3. SUBJECT EXAM NOTES VIEW (Opened when a subject is clicked)
+      return (
+        <div className="subject-notes-view" style={{ maxWidth: '1200px', margin: '0 auto', padding: '28px 24px', color: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
+          {/* Back Button & Active Subject Header */}
+          <div style={{ marginBottom: '24px' }}>
+            <button className="back-button" onClick={() => setSelectedSubjectId(null)} style={{ padding: '8px 16px', borderRadius: '10px', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.15)', color: '#38bdf8', fontSize: '0.85rem', fontWeight: 800, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+              <ArrowLeft size={16} /> Back to All Subjects List
+            </button>
 
-        {/* Subject Header Banner */}
-        <div
-          style={{
-            background: activeSubject?.gradient || 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)',
-            borderRadius: '24px',
-            padding: '32px',
-            boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '20px',
-          }}
-        >
+            {/* Subject Header Banner */}
+            <div className="subject-banner" style={{ background: activeSubject?.gradient || 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)', borderRadius: '24px', padding: '32px', boxShadow: '0 20px 40px rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px' }}>
           <div>
             <div
               style={{

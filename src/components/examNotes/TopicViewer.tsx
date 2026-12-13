@@ -129,13 +129,7 @@ export const TopicViewer: React.FC<Props> = ({
   const topicNotes = notes.filter(n => n.topicId === topic.id);
 
   return (
-    <div style={{
-      maxWidth: '1100px',
-      margin: '0 auto',
-      padding: '24px',
-      color: 'var(--text, #f8fafc)',
-      fontFamily: 'Inter, system-ui, sans-serif',
-    }}>
+    <div className="topic-viewer" style={{ maxWidth: '1100px', margin: '0 auto', padding: '24px', color: 'var(--text, #f8fafc)', fontFamily: 'Inter, system-ui, sans-serif' }}>
       {/* Top Header Bar */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
         <button
@@ -160,87 +154,33 @@ export const TopicViewer: React.FC<Props> = ({
 
         {/* Action Toolbar */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          <button
-            onClick={toggleSpeech}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '6px',
-              padding: '8px 14px', borderRadius: '10px',
-              border: '1px solid ' + (isSpeaking ? '#38bdf8' : 'rgba(255,255,255,0.15)'),
-              background: isSpeaking ? 'rgba(56, 189, 248, 0.2)' : 'rgba(255,255,255,0.06)',
-              color: isSpeaking ? '#38bdf8' : '#cbd5e1',
-              fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer',
-            }}
-          >
+          <button className="btn-responsive" onClick={toggleSpeech} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: '10px', border: '1px solid ' + (isSpeaking ? '#38bdf8' : 'rgba(255,255,255,0.15)'), background: isSpeaking ? 'rgba(56, 189, 248, 0.2)' : 'rgba(255,255,255,0.06)', color: isSpeaking ? '#38bdf8' : '#cbd5e1', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }}>
             {isSpeaking ? <VolumeX size={16} /> : <Volume2 size={16} />}
             {isSpeaking ? 'Stop Reading' : 'Voice Read'}
           </button>
 
-          <button
-            onClick={() => onToggleBookmark(topic.id)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '6px',
-              padding: '8px 14px', borderRadius: '10px',
-              border: '1px solid ' + (isBookmarked ? '#f59e0b' : 'rgba(255,255,255,0.15)'),
-              background: isBookmarked ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255,255,255,0.06)',
-              color: isBookmarked ? '#f59e0b' : '#cbd5e1',
-              fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer',
-            }}
-          >
+          <button className="btn-responsive" onClick={() => onToggleBookmark(topic.id)} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: '10px', border: '1px solid ' + (isBookmarked ? '#f59e0b' : 'rgba(255,255,255,0.15)'), background: isBookmarked ? 'rgba(245, 158, 11, 0.2)' : 'rgba(255,255,255,0.06)', color: isBookmarked ? '#f59e0b' : '#cbd5e1', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }}>
             <Bookmark size={16} fill={isBookmarked ? '#f59e0b' : 'none'} />
             {isBookmarked ? 'Bookmarked' : 'Bookmark'}
           </button>
 
-          <button
-            onClick={() => setIsNotesDrawerOpen(!isNotesDrawerOpen)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '6px',
-              padding: '8px 14px', borderRadius: '10px',
-              border: '1px solid rgba(255,255,255,0.15)',
-              background: 'rgba(255,255,255,0.06)',
-              color: '#cbd5e1', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer',
-            }}
-          >
+          <button className="btn-responsive" onClick={() => setIsNotesDrawerOpen(!isNotesDrawerOpen)} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.15)', background: 'rgba(255,255,255,0.06)', color: '#cbd5e1', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }}>
             <StickyNote size={16} color="#fbbf24" />
             Sticky Notes ({topicNotes.length})
           </button>
 
-          <button
-            onClick={handlePrint}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '6px',
-              padding: '8px 14px', borderRadius: '10px',
-              border: '1px solid rgba(255,255,255,0.15)',
-              background: 'rgba(255,255,255,0.06)',
-              color: '#cbd5e1', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer',
-            }}
-          >
+          <button className="btn-responsive" onClick={handlePrint} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.15)', background: 'rgba(255,255,255,0.06)', color: '#cbd5e1', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }}>
             <Printer size={16} /> Print / Export PDF
           </button>
 
-          <button
-            onClick={() => setIsQuizOpen(true)}
-            style={{
-              display: 'flex', alignItems: 'center', gap: '6px',
-              padding: '8px 18px', borderRadius: '10px', border: 'none',
-              background: 'linear-gradient(135deg, #10b981, #059669)',
-              color: '#fff', fontWeight: 900, fontSize: '0.85rem', cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(16,185,129,0.4)',
-            }}
-          >
+          <button className="btn-responsive" onClick={() => setIsQuizOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 18px', borderRadius: '10px', border: 'none', background: 'linear-gradient(135deg, #10b981, #059669)', color: '#fff', fontWeight: 900, fontSize: '0.85rem', cursor: 'pointer', boxShadow: '0 4px 14px rgba(16,185,129,0.4)' }}>
             <Award size={18} /> Take Micro-Quiz
           </button>
         </div>
       </div>
 
       {/* Topic Title Banner */}
-      <div style={{
-        background: 'linear-gradient(135deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95))',
-        border: '1px solid rgba(255,255,255,0.1)',
-        borderRadius: '24px',
-        padding: '32px',
-        marginBottom: '28px',
-        boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
-      }}>
+      <div className="topic-header" style={{ background: 'linear-gradient(135deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95))', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '24px', padding: '32px', marginBottom: '28px', boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
           <span style={{
             padding: '4px 12px', borderRadius: '20px',
@@ -273,13 +213,7 @@ export const TopicViewer: React.FC<Props> = ({
       </div>
 
       {/* REQUIREMENT 1: Concept Card */}
-      <div style={{
-        background: 'linear-gradient(145deg, rgba(56,189,248,0.1), rgba(15,23,42,0.9))',
-        border: '1px solid rgba(56,189,248,0.3)',
-        borderRadius: '20px',
-        padding: '24px',
-        marginBottom: '28px',
-      }}>
+      <div className="concept-card" style={{ background: 'linear-gradient(145deg, rgba(56,189,248,0.1), rgba(15,23,42,0.9))', border: '1px solid rgba(56,189,248,0.3)', borderRadius: '20px', padding: '24px', marginBottom: '28px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
           <Sparkles color="#38bdf8" size={20} />
           <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#38bdf8' }}>1. Concept Card</h3>
@@ -337,10 +271,12 @@ export const TopicViewer: React.FC<Props> = ({
 
       {/* Analog Circuit Diagram & Visual Schematic */}
       {topic.analogDiagramType && (
-        <AnalogCircuitDiagram
-          type={topic.analogDiagramType}
-          title={`${topic.title} Circuit Schematic & Diagram`}
-        />
+        <div className="circuit-diagram">
+          <AnalogCircuitDiagram
+            type={topic.analogDiagramType}
+            title={`${topic.title} Circuit Schematic & Diagram`}
+          />
+        </div>
       )}
 
       {/* REQUIREMENT 4: Memory Tricks */}
@@ -637,11 +573,7 @@ export const TopicViewer: React.FC<Props> = ({
 
       {/* Sticky Notes Overlay Drawer */}
       {isNotesDrawerOpen && (
-        <div style={{
-          position: 'fixed', top: 0, right: 0, bottom: 0, width: '360px', maxWidth: '90vw',
-          background: '#0f172a', borderLeft: '1px solid rgba(255,255,255,0.15)', zIndex: 999,
-          padding: '24px', boxShadow: '-10px 0 30px rgba(0,0,0,0.7)', display: 'flex', flexDirection: 'column',
-        }}>
+        <div className="sticky-notes-drawer" style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: '360px', maxWidth: '90vw', background: '#0f172a', borderLeft: '1px solid rgba(255,255,255,0.15)', zIndex: 999, padding: '24px', boxShadow: '-10px 0 30px rgba(0,0,0,0.7)', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
             <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#fbbf24', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <StickyNote size={20} /> Personal Sticky Notes
@@ -651,7 +583,7 @@ export const TopicViewer: React.FC<Props> = ({
             </button>
           </div>
 
-          <form onSubmit={handleAddStickyNote} style={{ marginBottom: '20px' }}>
+          <form className="note-editor" onSubmit={handleAddStickyNote} style={{ marginBottom: '20px' }}>
             <textarea
               rows={3}
               placeholder="Write a personal study note..."
@@ -684,15 +616,8 @@ export const TopicViewer: React.FC<Props> = ({
 
       {/* Micro Quiz Modal */}
       {isQuizOpen && (
-        <div style={{
-          position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)',
-          zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px',
-        }}>
-          <div style={{
-            width: '600px', maxWidth: '95vw', maxHeight: '90vh', overflowY: 'auto',
-            background: '#0f172a', border: '1px solid rgba(16,185,129,0.4)', borderRadius: '24px',
-            padding: '28px', boxShadow: '0 25px 50px rgba(0,0,0,0.8)',
-          }}>
+        <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+          <div className="modal-content" style={{ width: '600px', maxWidth: '95vw', maxHeight: '90vh', overflowY: 'auto', background: '#0f172a', border: '1px solid rgba(16,185,129,0.4)', borderRadius: '24px', padding: '28px', boxShadow: '0 25px 50px rgba(0,0,0,0.8)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#34d399', fontWeight: 900, fontSize: '1.2rem' }}>
                 <Award size={24} /> Topic Micro-Quiz (5 MCQs)

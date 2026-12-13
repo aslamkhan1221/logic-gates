@@ -35,27 +35,9 @@ export const PracticeSection: React.FC = () => {
   };
 
   return (
-    <div style={{
-      maxWidth: '1200px',
-      margin: '0 auto',
-      padding: '28px 24px',
-      color: '#f8fafc',
-      fontFamily: 'Inter, system-ui, sans-serif',
-    }}>
+    <div className="practice-section" style={{ maxWidth: '1200px', margin: '0 auto', padding: '28px 24px', color: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
       {/* Header Banner */}
-      <div style={{
-        background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(2, 132, 199, 0.15))',
-        border: '1px solid rgba(16, 185, 129, 0.3)',
-        borderRadius: '24px',
-        padding: '32px',
-        marginBottom: '28px',
-        boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '20px',
-      }}>
+      <div style={{ background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(2, 132, 199, 0.15))', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '24px', padding: '32px', marginBottom: '28px', boxShadow: '0 20px 40px rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px' }}>
         <div>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '4px 12px', borderRadius: '20px', background: 'rgba(16, 185, 129, 0.2)', border: '1px solid #10b981', fontSize: '0.75rem', fontWeight: 900, color: '#34d399', marginBottom: '12px' }}>
             <Sparkles size={14} /> CHAPTER-WISE EXERCISE BANK

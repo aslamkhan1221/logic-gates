@@ -140,6 +140,16 @@ export const App: React.FC = () => {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 40, y: 40 });
   const [snapToGrid, setSnapToGrid] = useState(true);
+  
+  // Mobile detection
+  const [isMobile, setIsMobile] = useState(false);
+  
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
   // Toasts
@@ -257,8 +267,15 @@ export const App: React.FC = () => {
 
   // Calculate centered spawn coordinates for Palette click addition
   const getSpawnCoords = () => {
-    const viewportWidth = (window.innerWidth || 1200) - 260;
-    const viewportHeight = (window.innerHeight || 800) - 60;
+    const isMobile = window.innerWidth <= 768;
+    const sidebarWidth = isMobile ? 0 : 260;
+    const navbarHeight = 48;
+    const creatorStripHeight = 42;
+    const bottomNavHeight = isMobile ? 56 : 0;
+    const hudHeight = isMobile ? 0 : 0; // HUD is bottom sheet on mobile
+    
+    const viewportWidth = (window.innerWidth || 1200) - sidebarWidth;
+    const viewportHeight = (window.innerHeight || 800) - navbarHeight - creatorStripHeight - bottomNavHeight;
     const centerX = (-pan.x + viewportWidth / 2) / zoom;
     const centerY = (-pan.y + viewportHeight / 2) / zoom;
 

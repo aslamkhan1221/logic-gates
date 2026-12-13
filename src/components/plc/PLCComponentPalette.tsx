@@ -63,19 +63,7 @@ export const PLCComponentPalette: React.FC<Props> = ({
   });
 
   return (
-    <div
-      style={{
-        width: '210px',
-        background: '#f8fafc',
-        borderLeft: '1.5px solid #cbd5e1',
-        display: 'flex',
-        flexDirection: 'column',
-        userSelect: 'none',
-        boxShadow: '-4px 0 16px rgba(0,0,0,0.06)',
-        height: '100%',
-        overflow: 'hidden',
-      }}
-    >
+    <div className="plc-component-palette" style={{ width: '210px', background: '#f8fafc', borderLeft: '1.5px solid #cbd5e1', display: 'flex', flexDirection: 'column', userSelect: 'none', boxShadow: '-4px 0 16px rgba(0,0,0,0.06)', height: '100%', overflow: 'hidden' }}>
       {/* 1. BIG PROMINENT PLAY / PAUSE BUTTON */}
       <div style={{ padding: '10px 10px 8px 10px', background: '#f1f5f9', borderBottom: '1.5px solid #e2e8f0' }}>
         <button

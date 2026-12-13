@@ -331,17 +331,7 @@ export const UploadedNotesManager: React.FC<Props> = ({
   const activeSubject = availableSubjects.find((s) => s.id === selectedSubjectId);
 
   return (
-    <div
-      style={{
-        background: '#0f172a',
-        borderRadius: '24px',
-        border: '1px solid rgba(255,255,255,0.1)',
-        padding: '28px',
-        boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
-        color: '#f8fafc',
-        fontFamily: 'Inter, system-ui, sans-serif',
-      }}
-    >
+    <div className="uploaded-notes-manager" style={{ background: '#0f172a', borderRadius: '24px', border: '1px solid rgba(255,255,255,0.1)', padding: '28px', boxShadow: '0 20px 40px rgba(0,0,0,0.5)', color: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
       {/* Header Banner */}
       <div
         style={{

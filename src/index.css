@@ -399,6 +399,462 @@ body,
     padding: 14px !important;
     border-radius: 16px !important;
   }
+
+  /* ==========================================================================
+     COMPREHENSIVE MOBILE FIXES FOR ALL PAGES
+     ========================================================================== */
+
+  /* 1. EXAM NOTES HOME / SUBJECT HUB */
+  .exam-notes-home {
+    padding: 14px 12px !important;
+  }
+  
+  .exam-notes-home .hub-header {
+    padding: 20px 16px !important;
+    border-radius: 16px !important;
+    margin-bottom: 20px !important;
+  }
+  
+  .exam-notes-home .hub-header h1 {
+    font-size: 1.6rem !important;
+  }
+  
+  .exam-notes-home .hub-header p {
+    font-size: 0.88rem !important;
+  }
+  
+  .exam-notes-home .subject-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  
+  .exam-notes-home .subject-card {
+    padding: 20px !important;
+    border-radius: 16px !important;
+  }
+  
+  .exam-notes-home .subject-card h2 {
+    font-size: 1.2rem !important;
+  }
+  
+  .exam-notes-home .subject-card p {
+    font-size: 0.82rem !important;
+  }
+
+  /* 2. SUBJECT EXAM NOTES VIEW (Units/Chapters/Topics List) */
+  .subject-notes-view {
+    padding: 14px 12px !important;
+  }
+  
+  .subject-notes-view .back-button {
+    padding: 8px 12px !important;
+    font-size: 0.82rem !important;
+    margin-bottom: 12px !important;
+  }
+  
+  .subject-notes-view .subject-banner {
+    padding: 20px 16px !important;
+    border-radius: 16px !important;
+    margin-bottom: 20px !important;
+  }
+  
+  .subject-notes-view .subject-banner h1 {
+    font-size: 1.5rem !important;
+  }
+  
+  .subject-notes-view .unit-card {
+    border-radius: 14px !important;
+    margin-bottom: 14px !important;
+  }
+  
+  .subject-notes-view .unit-header {
+    padding: 14px 16px !important;
+  }
+  
+  .subject-notes-view .unit-header h2 {
+    font-size: 1.1rem !important;
+  }
+  
+  .subject-notes-view .chapter-card {
+    border-radius: 12px !important;
+    margin: 10px 12px !important;
+    padding: 12px !important;
+  }
+  
+  .subject-notes-view .chapter-title {
+    font-size: 0.95rem !important;
+  }
+  
+  .subject-notes-view .topic-item {
+    padding: 12px !important;
+    margin: 6px 8px !important;
+    border-radius: 10px !important;
+    font-size: 0.85rem !important;
+  }
+  
+  .subject-notes-view .topic-badge {
+    font-size: 0.62rem !important;
+    padding: 2px 8px !important;
+  }
+  
+  .subject-notes-view .topic-actions {
+    gap: 6px !important;
+  }
+  
+  .subject-notes-view .topic-actions button {
+    padding: 6px 10px !important;
+    font-size: 0.72rem !important;
+  }
+
+  /* 3. TOPIC VIEWER */
+  .topic-viewer {
+    padding: 12px !important;
+    max-width: 100% !important;
+  }
+  
+  .topic-viewer .back-btn {
+    padding: 8px 12px !important;
+    font-size: 0.8rem !important;
+  }
+  
+  .topic-viewer .topic-header {
+    padding: 16px !important;
+    border-radius: 14px !important;
+    margin-bottom: 16px !important;
+  }
+  
+  .topic-viewer .topic-header h1 {
+    font-size: 1.4rem !important;
+    line-height: 1.3 !important;
+  }
+  
+  .topic-viewer .topic-content {
+    padding: 14px !important;
+    font-size: 0.88rem !important;
+    line-height: 1.6 !important;
+  }
+  
+  .topic-viewer .topic-content h2 {
+    font-size: 1.15rem !important;
+  }
+  
+  .topic-viewer .topic-content h3 {
+    font-size: 1.0rem !important;
+  }
+  
+  .topic-viewer .topic-content pre,
+  .topic-viewer .topic-content code {
+    font-size: 0.78rem !important;
+    padding: 10px !important;
+    overflow-x: auto !important;
+  }
+  
+  .topic-viewer .circuit-diagram {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
+  
+  .topic-viewer .note-editor {
+    padding: 12px !important;
+  }
+  
+  .topic-viewer .note-editor textarea {
+    font-size: 0.85rem !important;
+    min-height: 80px !important;
+  }
+
+  .topic-viewer .sticky-notes-drawer {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 56px !important; /* above bottom nav */
+    left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 16px 16px 0 0 !important;
+    border-left: none !important;
+    padding: 16px !important;
+    z-index: 100 !important;
+    box-shadow: 0 -12px 40px rgba(0,0,0,0.8) !important;
+  }
+
+  /* 4. PRACTICE SECTION */
+  .practice-section {
+    padding: 14px 12px !important;
+  }
+  
+  .practice-section .question-card {
+    padding: 16px !important;
+    border-radius: 14px !important;
+    margin-bottom: 14px !important;
+  }
+  
+  .practice-section .question-text {
+    font-size: 0.9rem !important;
+    line-height: 1.5 !important;
+  }
+  
+  .practice-section .answer-input {
+    padding: 10px 12px !important;
+    font-size: 0.88rem !important;
+    border-radius: 10px !important;
+  }
+  
+  .practice-section .option-button {
+    padding: 10px 12px !important;
+    font-size: 0.82rem !important;
+    margin: 6px 0 !important;
+  }
+
+  /* 5. UPLOADED NOTES MANAGER */
+  .uploaded-notes-manager {
+    padding: 14px 12px !important;
+  }
+  
+  .uploaded-notes-manager .upload-area {
+    padding: 20px 14px !important;
+    border-radius: 14px !important;
+  }
+  
+  .uploaded-notes-manager .notes-list {
+    gap: 10px !important;
+  }
+  
+  .uploaded-notes-manager .note-card {
+    padding: 12px !important;
+    border-radius: 10px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  
+  .uploaded-notes-manager .note-card .note-info {
+    width: 100% !important;
+    margin-bottom: 8px !important;
+  }
+  
+  .uploaded-notes-manager .note-card .note-actions {
+    width: 100% !important;
+    justify-content: flex-end !important;
+  }
+
+  /* 6. PLC SIMULATOR */
+  .plc-simulator {
+    padding: 0 !important;
+    height: calc(100vh - 146px) !important; /* navbar + creator strip + bottom nav */
+  }
+  
+  .plc-simulator .plc-header {
+    padding: 10px 12px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  
+  .plc-simulator .plc-toolbar {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+  }
+  
+  .plc-simulator .plc-toolbar button {
+    padding: 6px 10px !important;
+    font-size: 0.75rem !important;
+    min-height: 36px !important;
+  }
+  
+  .plc-simulator .ladder-canvas {
+    touch-action: manipulation !important;
+  }
+  
+  .plc-simulator .io-panel {
+    position: fixed !important;
+    bottom: 56px !important;
+    left: 0 !important;
+    right: 0 !important;
+    max-height: 40vh !important;
+    border-radius: 16px 16px 0 0 !important;
+    z-index: 90 !important;
+  }
+  
+  .plc-simulator .component-palette {
+    position: fixed !important;
+    bottom: 56px !important;
+    left: 0 !important;
+    right: 0 !important;
+    max-height: 50vh !important;
+    border-radius: 16px 16px 0 0 !important;
+    z-index: 95 !important;
+  }
+
+  /* 7. CANVAS / SIMULATOR WORKSPACE */
+  .app-main-workspace {
+    flex-direction: column-reverse !important;
+  }
+  
+  .app-view-container.simulator-view {
+    padding-bottom: 64px !important; /* space for bottom nav */
+  }
+  
+  /* Canvas container mobile */
+  .canvas-container {
+    touch-action: none !important;
+  }
+  
+  /* Ensure SVG fills container */
+  .canvas-container svg {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* AI Tutor Canvas Container */
+  .ai-tutor-canvas-container {
+    touch-action: none !important;
+  }
+  
+  .ai-tutor-canvas-container svg {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* 8. AI TUTOR - Already partially fixed, add more */
+  .ai-tutor-window {
+    height: 85vh !important;
+    max-height: 85vh !important;
+    border-radius: 16px !important;
+  }
+  
+  .ai-tutor-window .chat-messages {
+    padding: 12px !important;
+    gap: 10px !important;
+  }
+  
+  .ai-tutor-window .message-bubble {
+    max-width: 90% !important;
+    padding: 10px 14px !important;
+    font-size: 0.85rem !important;
+    line-height: 1.5 !important;
+  }
+  
+  .ai-tutor-window .circuit-canvas {
+    height: 220px !important;
+    max-height: 220px !important;
+  }
+  
+  .ai-tutor-window .input-area {
+    padding: 10px !important;
+    gap: 8px !important;
+  }
+  
+  .ai-tutor-window .input-area input {
+    padding: 10px 14px !important;
+    font-size: 0.9rem !important;
+    border-radius: 20px !important;
+  }
+  
+  .ai-tutor-window .input-area button {
+    padding: 10px 16px !important;
+    font-size: 0.8rem !important;
+    min-height: 44px !important;
+  }
+
+  /* 9. MODALS - Truth Table, Waveform, Oscilloscope, Property Panel, etc. */
+  .modal-overlay {
+    padding: 8px !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+  }
+  
+  .modal-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 85vh !important;
+    border-radius: 20px 20px 0 0 !important;
+    margin: 0 !important;
+  }
+  
+  .modal-header {
+    padding: 14px 16px !important;
+  }
+  
+  .modal-header h3 {
+    font-size: 1rem !important;
+  }
+  
+  .modal-body {
+    padding: 14px 16px !important;
+    max-height: 60vh !important;
+    overflow-y: auto !important;
+  }
+
+  /* 10. NAVBAR - Already has some, enhance */
+  header.glass-panel .navbar-actions {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    justify-content: center !important;
+  }
+  
+  header.glass-panel .navbar-actions button {
+    padding: 6px 8px !important;
+    font-size: 0.7rem !important;
+    min-height: 36px !important;
+  }
+  
+  header.glass-panel .navbar-actions select {
+    max-width: 140px !important;
+    font-size: 0.72rem !important;
+    padding: 6px 8px !important;
+  }
+
+  /* 11. CREATOR STRIP - Make it scrollable or compact */
+  .creator-strip {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 0 10px !important;
+    height: 46px !important;
+    flex-wrap: nowrap !important;
+  }
+  
+  .creator-strip .team-member {
+    flex-shrink: 0 !important;
+  }
+
+  /* 12. SIDEBAR - Already bottom nav, ensure proper spacing */
+  .app-sidebar {
+    height: 56px !important;
+  }
+
+  /* 13. GENERIC RESPONSIVE UTILITIES */
+  .responsive-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .responsive-flex {
+    flex-direction: column !important;
+  }
+  
+  .text-responsive {
+    font-size: 0.88rem !important;
+    line-height: 1.5 !important;
+  }
+  
+  .btn-responsive {
+    padding: 10px 14px !important;
+    font-size: 0.82rem !important;
+    min-height: 44px !important;
+    border-radius: 10px !important;
+  }
+  
+  .input-responsive {
+    padding: 10px 12px !important;
+    font-size: 0.88rem !important;
+    border-radius: 8px !important;
+    min-height: 44px !important;
+  }
+  
+  .card-responsive {
+    padding: 14px !important;
+    border-radius: 12px !important;
+    margin-bottom: 12px !important;
+  }
 }
 
 /* Animated Circuit Current Flow Keyframes */
