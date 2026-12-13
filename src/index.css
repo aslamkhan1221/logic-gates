@@ -248,12 +248,11 @@ body,
   }
 
   /* Palette Component Library Drawer (Hidden when closed, Bottom Sheet when opened) */
-  aside.glass-panel[style*="width: 250px"],
-  aside.glass-panel[style*="width: '250px'"] {
-    display: none;
+  aside.palette-sidebar.glass-panel {
+    display: none !important;
   }
 
-  aside.glass-panel.mobile-palette-drawer {
+  aside.palette-sidebar.glass-panel.mobile-palette-drawer {
     display: flex !important;
     position: fixed !important;
     bottom: 56px !important;
@@ -280,8 +279,11 @@ body,
   }
 
   /* Property Panel Mobile Bottom Sheet */
-  aside.glass-panel[style*="width: 290px"],
-  aside.glass-panel[style*="width: '290px'"] {
+  aside.property-panel.glass-panel {
+    display: none !important;
+  }
+
+  aside.property-panel.glass-panel:not([style*="display: none"]) {
     position: fixed !important;
     bottom: 56px !important;
     left: 0 !important;
@@ -299,8 +301,7 @@ body,
   }
 
   /* Real-Time Characteristics HUD on Mobile */
-  div.glass-panel[style*="left: 270px"],
-  div.glass-panel[style*="left: '270px'"] {
+  div.characteristics-hud.glass-panel {
     position: fixed !important;
     left: 8px !important;
     right: 8px !important;
@@ -364,7 +365,7 @@ body,
   }
 
   /* Mobile AI Tutor Bot Button & Window */
-  button[style*="position: fixed"][style*="bottom: 24px"] {
+  button.ai-tutor-toggle-btn {
     bottom: 66px !important;
     right: 12px !important;
     padding: 8px 14px !important;
@@ -373,7 +374,7 @@ body,
     z-index: 100 !important;
   }
 
-  div[style*="position: fixed"][style*="bottom: 84px"] {
+  div.ai-tutor-window {
     left: 8px !important;
     right: 8px !important;
     width: auto !important;
@@ -383,6 +384,12 @@ body,
     max-height: 520px !important;
     border-radius: 16px !important;
     z-index: 105 !important;
+  }
+  
+  div.ai-tutor-backdrop {
+    padding: 8px !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
   }
 
   /* Modals max dimensions on small screens */

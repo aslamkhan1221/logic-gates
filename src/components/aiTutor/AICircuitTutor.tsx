@@ -887,6 +887,7 @@ export const AICircuitTutor: React.FC = () => {
     <>
       <button
         onClick={() => setIsOpen(!isOpen)}
+        className="ai-tutor-toggle-btn"
         style={{
           position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999,
           padding: '14px 22px', borderRadius: '30px',
@@ -917,6 +918,7 @@ export const AICircuitTutor: React.FC = () => {
 
       {isOpen && (
         <div
+          className="ai-tutor-backdrop"
           style={{
             position: 'fixed', inset: 0, zIndex: 99999,
             background: 'rgba(5,8,20,0.85)',
@@ -927,6 +929,7 @@ export const AICircuitTutor: React.FC = () => {
           onClick={() => setIsOpen(false)}
         >
           <div
+            className="ai-tutor-window"
             onClick={e => e.stopPropagation()}
             style={{
               width: '100%', maxWidth: '1400px', height: '92vh', maxHeight: '92vh',

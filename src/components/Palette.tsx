@@ -145,7 +145,7 @@ export const Palette: React.FC<PaletteProps> = ({ onAddNode }) => {
 
       {/* Palette Sidebar Container */}
       <aside
-        className={`glass-panel ${isMobileOpen ? 'mobile-palette-drawer' : ''}`}
+        className={`glass-panel palette-sidebar ${isMobileOpen ? 'mobile-palette-drawer' : ''}`}
         style={{
           width: '250px',
           height: '100%',

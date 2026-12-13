@@ -49,7 +49,7 @@ export const PropertyPanel: React.FC<PropertyPanelProps> = ({
 
   return (
     <aside
-      className="glass-panel"
+      className="glass-panel property-panel"
       style={{
         position: 'absolute',
         top: '70px',

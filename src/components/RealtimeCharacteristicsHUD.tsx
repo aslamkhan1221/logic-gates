@@ -61,7 +61,7 @@ export const RealtimeCharacteristicsHUD: React.FC<RealtimeHUDProps> = ({ nodes, 
 
   return (
     <div
-      className="glass-panel"
+      className="glass-panel characteristics-hud"
       style={{
         position: 'absolute',
         bottom: '12px',
