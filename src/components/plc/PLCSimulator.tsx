@@ -395,7 +395,7 @@ export const PLCSimulator: React.FC = () => {
 
     handleUpdateRung({
       ...target,
-      items: [...target, newBranch] as any,
+      items: [...target.items, newBranch] as any,
     });
   };
 
